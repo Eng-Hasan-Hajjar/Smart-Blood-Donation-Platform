@@ -1,0 +1,69 @@
+﻿@* ==========================================================
+   ملف: Views/Hospitals/Create.cshtml
+   المجلد: SmartBloodBank/Views/Hospitals/
+   ========================================================== *@
+@* START_FILE: Hospitals/Create.cshtml *@
+@model SmartBloodBank.ViewModels.HospitalCreateVm
+@{
+    Layout = "_Layout"; ViewData["Title"] = "إضافة مستشفى | Add Hospital"; ViewData["Breadcrumb"] = "<a href='/Hospitals'>المستشفيات</a> › إضافة جديد";
+}
+
+<div class="pg-hd">
+    <div class="pg-hd-l">
+        <h1><i class="fa-solid fa-hospital-user" style="color:var(--blue)"></i><span data-i18n="add_hospital">إضافة مستشفى جديد</span></h1>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" novalidate>
+    @Html.AntiForgeryToken()
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:18px">
+        <div class="card">
+            <div class="card-hd"><div class="card-ttl"><i class="fa-solid fa-hospital" style="color:var(--blue)"></i>بيانات المستشفى | Hospital Info</div></div>
+            <div class="card-bd">
+                <div class="fgrid fgrid-2">
+                    <div class="fg">
+                        <label class="flbl"><span data-i18n="hospital_name">اسم المستشفى</span> <span style="color:var(--accent)">*</span></label>
+                        <input asp-for="Name" class="fc" placeholder="مستشفى الملك فهد..." />
+                        <span asp-validation-for="Name" class="ferr"></span>
+                    </div>
+                    <div class="fg">
+                        <label class="flbl"><span data-i18n="city">المدينة</span> <span style="color:var(--accent)">*</span></label>
+                        <input asp-for="City" class="fc" placeholder="الرياض" />
+                        <span asp-validation-for="City" class="ferr"></span>
+                    </div>
+                </div>
+                <div class="fg">
+                    <label class="flbl"><span data-i18n="address">العنوان التفصيلي</span> <span style="color:var(--accent)">*</span></label>
+                    <input asp-for="Address" class="fc" placeholder="الشارع، الحي، الرمز البريدي" />
+                    <span asp-validation-for="Address" class="ferr"></span>
+                </div>
+                <div class="fgrid fgrid-2">
+                    <div class="fg">
+                        <label class="flbl"><span data-i18n="phone">الهاتف</span> <span style="color:var(--accent)">*</span></label>
+                        <input asp-for="Phone" class="fc" placeholder="01xxxxxxxx" />
+                        <span asp-validation-for="Phone" class="ferr"></span>
+                    </div>
+                    <div class="fg" style="display:flex;align-items:flex-end;padding-bottom:2px">
+                        <label style="display:flex;align-items:center;gap:9px;cursor:pointer;font-weight:600;font-size:.88rem">
+                            <input asp-for="IsActive" type="checkbox" style="width:18px;height:18px;accent-color:var(--accent)" />
+                            <span>مستشفى نشط | Active Hospital</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card" style="height:fit-content">
+            <div class="card-hd"><div class="card-ttl"><i class="fa-solid fa-circle-info" style="color:var(--blue)"></i>نصائح</div></div>
+            <div class="card-bd" style="display:flex;flex-direction:column;gap:8px;font-size:.82rem;color:var(--txt2)">
+                <p>بعد إضافة المستشفى يمكنك إضافة الأقسام من صفحة تفاصيل المستشفى.</p>
+                <p>المستشفيات النشطة فقط تظهر في نموذج طلب الدم.</p>
+                <hr style="border:none;border-top:1px solid var(--border)" />
+                <button type="submit" class="btn btn-primary w-full" style="justify-content:center">
+                    <i class="fa-solid fa-floppy-disk"></i><span data-i18n="add_hospital">إضافة المستشفى</span>
+                </button>
+                <a href="/Hospitals" class="btn btn-secondary w-full" style="justify-content:center" data-i18n="cancel">إلغاء</a>
+            </div>
+        </div>
+    </div>
+</form>
+

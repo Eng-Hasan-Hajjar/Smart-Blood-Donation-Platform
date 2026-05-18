@@ -1,0 +1,279 @@
+﻿@* ==========================================================
+   📁 FOLDER : Views/Donors/
+   📄 FILE   : Details.cshtml
+   ✅ استبدل الملف الموجود بهذا المحتوى كاملاً
+   ========================================================== *@
+@model SmartBloodBank.Models.Donor
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = Model.FullName;
+    ViewData["Breadcrumb"] = $"<a href='/Donors'>المتبرعون</a> <span class='breadcrumb-sep'>›</span> {Model.FullName}";
+}
+
+@* ── Hero ── *@
+<div class="card" style="margin-bottom:18px">
+    <div class="donor-hero">
+        <div class="av av-xl" style="background:rgba(255,255,255,.2);color:#fff;font-size:1.6rem">
+            @Model.FullName[0]
+        </div>
+        <div style="flex:1">
+            <div style="font-size:1.35rem;font-weight:800">@Model.FullName</div>
+            <div style="opacity:.8;font-size:.88rem;margin-top:3px">
+                <i class="fa-solid fa-id-card"></i> @(Model.NationalId ?? "—")
+                &nbsp;·&nbsp;
+                <i class="fa-solid fa-phone"></i> @Model.Phone
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+                <span class="bp" style="background:rgba(255,255,255,.2);color:#fff;font-size:1rem">
+                    @Model.BloodGroup@(Model.RhFactor == "Positive" ? "+" : "-")
+                </span>
+                <span class="badge" style="background:rgba(255,255,255,.2);color:#fff">
+                    @(Model.Gender == "Male" ? "ذكر | Male" : "أنثى | Female")
+                </span>
+                <span class="badge @(Model.IsActive ? "b-green" : "b-red")" style="font-size:.75rem">
+                    @(Model.IsActive ? "نشط | Active" : "غير نشط | Inactive")
+                </span>
+            </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+            <a href="/Donors/Edit/@Model.Id"
+               class="btn btn-secondary"
+               style="color:#fff;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)">
+                <i class="fa-solid fa-pen"></i>
+                <span data-i18n="edit">تعديل</span>
+            </a>
+            <a href="/Donations/Create?donorId=@Model.Id"
+               class="btn btn-secondary"
+               style="color:#fff;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span data-i18n="record_donation">تسجيل تبرع</span>
+            </a>
+        </div>
+    </div>
+
+    @* ── Stats Strip ── *@
+    <div style="display:grid;grid-template-columns:repeat(4,1fr)">
+        @{
+            // BirthDate is DateTime (not nullable) - calculate age safely
+            int age = 0;
+            string birthStr = "—";
+            try
+            {
+                age = (int)((DateTime.Today - Model.BirthDate).TotalDays / 365.25);
+                birthStr = Model.BirthDate.ToString("dd MMM yyyy");
+            }
+            catch { }
+
+            string lastDon = Model.LastDonationDate.HasValue
+            ? Model.LastDonationDate.Value.ToString("dd MMM yyyy")
+            : "لا يوجد";
+
+            int donCount = Model.Donations?.Count ?? 0;
+        }
+        @foreach (var item in new[]
+                {
+                new { Icon="fa-cake-candles", Label="العمر | Age",          Value=$"{age} سنة | yrs" },
+                new { Icon="fa-weight-scale", Label="الوزن | Weight",       Value=$"{Model.WeightKg} كجم" },
+                new { Icon="fa-heart",        Label="التبرعات | Donations", Value=donCount.ToString() },
+                new { Icon="fa-calendar-check",Label="آخر تبرع | Last",    Value=lastDon },
+                })
+        {
+            <div style="padding:16px;text-align:center;border-right:1px solid var(--border)">
+                <div style="font-size:1.1rem;color:var(--accent);margin-bottom:4px">
+                    <i class="fa-solid @item.Icon"></i>
+                </div>
+                <div style="font-size:.72rem;color:var(--txt3);margin-bottom:2px">@item.Label</div>
+                <div style="font-weight:700;font-size:.9rem">@item.Value</div>
+            </div>
+        }
+    </div>
+</div>
+
+@* ── 2-col layout ── *@
+<div style="display:grid;grid-template-columns:1fr 360px;gap:18px">
+
+    @* Donation Timeline *@
+    <div class="card">
+        <div class="card-hd">
+            <div class="card-ttl">
+                <i class="fa-solid fa-timeline" style="color:var(--blue)"></i>
+                <span data-i18n="donation_history">سجل التبرعات</span>
+            </div>
+            <a href="/Donations/Create?donorId=@Model.Id" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-plus"></i>
+                <span data-i18n="record_donation">تسجيل تبرع</span>
+            </a>
+        </div>
+        <div class="card-bd">
+            @if (Model.Donations != null && Model.Donations.Any())
+            {
+                <div class="tl">
+                    @foreach (var don in Model.Donations.OrderByDescending(d => d.DonationDate))
+                    {
+                        string sc = don.Status switch
+                        {
+                            "Approved" => "b-green",
+                            "Rejected" => "b-red",
+                            "PendingTests" => "b-orange",
+                            _ => "b-grey"
+                        };
+                        string sa = don.Status switch
+                        {
+                            "Approved" => "مقبول | Approved",
+                            "Rejected" => "مرفوض | Rejected",
+                            "PendingTests" => "قيد الفحص | Pending",
+                            _ => don.Status
+                        };
+                        <div class="tl-item">
+                            <div class="tl-dot"></div>
+                            <div class="tl-date">@don.DonationDate.ToString("dd MMMM yyyy")</div>
+                            <div class="tl-txt">
+                                <span style="font-weight:600">
+                                    @(don.DonationType == "WholeBlood" ? "دم كامل | Whole Blood" : "فصادة | Apheresis")
+                                </span>
+                                &nbsp;·&nbsp; @don.VolumeMl مل
+                                &nbsp;
+                                <span class="badge @sc">@sa</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty">
+                    <span class="empty-ico">💉</span>
+                    <h3>لا توجد تبرعات سابقة</h3>
+                    <p>No previous donations</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    @* Right Panel *@
+    <div style="display:flex;flex-direction:column;gap:14px">
+
+        @* Personal Info *@
+        <div class="card">
+            <div class="card-hd">
+                <div class="card-ttl">
+                    <i class="fa-solid fa-user"></i> معلومات | Info
+                </div>
+            </div>
+            <div class="card-bd" style="padding:14px;display:flex;flex-direction:column;gap:8px">
+                @foreach (var row in new[]
+                                {
+                                new { L="العنوان | Address",    V=Model.Address ?? "—" },
+                                new { L="رقم الهوية | Nat. ID", V=Model.NationalId ?? "—" },
+                                new { L="الهاتف | Phone",       V=Model.Phone },
+                                new { L="ميلاد | Birth Date",   V=birthStr },
+                                new { L="ملاحظات | Notes",      V=Model.Notes ?? "—" },
+                                })
+                {
+                    <div class="mini-stat">
+                        <div>
+                            <div class="mini-stat-lbl">@row.L</div>
+                            <div style="font-size:.88rem;font-weight:600;color:var(--txt1)">@row.V</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* Deferral History *@
+        @if (ViewBag.Deferrals is IEnumerable<SmartBloodBank.Models.DonorDeferral> defs && defs.Any())
+        {
+            <div class="card">
+                <div class="card-hd">
+                    <div class="card-ttl">
+                        <i class="fa-solid fa-ban" style="color:var(--orange)"></i>
+                        سجل الإرجاء | Deferrals
+                    </div>
+                </div>
+                <div class="card-bd" style="padding:12px;display:flex;flex-direction:column;gap:8px">
+                    @foreach (var def in defs)
+                    {
+                        string borderC = def.DeferralType == "Permanent" ? "var(--accent)" : "var(--orange)";
+                        <div style="padding:9px 11px;background:var(--hover);border-radius:8px;
+                                border-right:3px solid @borderC">
+                            <div style="display:flex;justify-content:space-between">
+                                <span style="font-weight:700;font-size:.82rem">
+                                    @(def.DeferralType == "Permanent" ? "دائم | Permanent" : "مؤقت | Temporary")
+                                </span>
+                                <span style="font-size:.72rem;color:var(--txt3)">
+                                    @def.StartDate.ToString("dd MMM yy")
+                                </span>
+                            </div>
+                            <div style="font-size:.77rem;color:var(--txt2);margin-top:2px">@def.Reason</div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        @* Record Deferral Form *@
+        <div class="card">
+            <div class="card-hd">
+                <div class="card-ttl">
+                    <i class="fa-solid fa-circle-pause" style="color:var(--orange)"></i>
+                    <span data-i18n="record_deferral">تسجيل إرجاء</span>
+                </div>
+            </div>
+            <div class="card-bd">
+                <form asp-controller="Donors" asp-action="RecordDeferral" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="DonorId" value="@Model.Id" />
+
+                    <div class="fg">
+                        <label class="flbl" data-i18n="deferral_type">نوع الإرجاء</label>
+                        <select name="DeferralType" class="fc" id="def-type">
+                            <option value="Temporary">مؤقت | Temporary</option>
+                            <option value="Permanent">دائم | Permanent</option>
+                        </select>
+                    </div>
+
+                    <div class="fg">
+                        <label class="flbl" data-i18n="deferral_reason">السبب | Reason</label>
+                        <input type="text" name="Reason" class="fc" placeholder="سبب الإرجاء..." required />
+                    </div>
+
+                    <div class="fgrid fgrid-2">
+                        <div class="fg">
+                            <label class="flbl">من | From</label>
+                            <input type="date" name="StartDate" class="fc"
+                                   value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="fg" id="end-date-wrap">
+                            <label class="flbl">إلى | To</label>
+                            <input type="date" name="EndDate" class="fc" />
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning w-full" style="justify-content:center">
+                        <i class="fa-solid fa-circle-pause"></i>
+                        <span data-i18n="record_deferral">تسجيل الإرجاء</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        document.addEventListener('DOMContentLoaded', () =>
+          App.toast('@TempData["Success"]', 'success'));
+    </script>
+}
+
+@section Scripts {
+    <script>
+        const defType = document.getElementById('def-type');
+        const endWrap = document.getElementById('end-date-wrap');
+        defType?.addEventListener('change', () => {
+          endWrap.style.display = defType.value === 'Permanent' ? 'none' : '';
+        });
+    </script>
+}

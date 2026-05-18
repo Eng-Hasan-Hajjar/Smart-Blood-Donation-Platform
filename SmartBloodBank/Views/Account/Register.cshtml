@@ -1,0 +1,463 @@
+﻿@* ==========================================================
+   📁 FOLDER : Views/Account/
+   📄 FILE   : Register.cshtml
+   ✅ استبدل الملف الموجود بهذا المحتوى كاملاً
+   ========================================================== *@
+@model SmartBloodBank.ViewModels.RegisterViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "إنشاء حساب | Register";
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --red: #C00020;
+            --red-dk: #8B0015;
+            --dark: #0A0F1E;
+            --dark2: #111827;
+            --card: #161F33;
+            --border: rgba(255,255,255,.08);
+            --muted: rgba(255,255,255,.45);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--dark2);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .register-wrap {
+            width: 100%;
+            max-width: 860px;
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            background: var(--card);
+            border: 1px solid rgba(255,255,255,.06);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0,0,0,.6);
+        }
+        /* Left mini panel */
+        .side-panel {
+            background: radial-gradient(ellipse at 40% 40%, rgba(192,0,32,.25) 0%, transparent 65%), linear-gradient(160deg, #0A0F1E, #1a0510);
+            padding: 40px 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .side-panel::after {
+                content: '🩸';
+                position: absolute;
+                font-size: 120px;
+                bottom: -20px;
+                right: -20px;
+                opacity: .06;
+            }
+
+        .side-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .side-brand-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--red);
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            font-size: 16px;
+            color: white;
+            box-shadow: 0 4px 14px rgba(192,0,32,.4);
+        }
+
+        .side-brand-txt strong {
+            display: block;
+            font-size: .88rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        .side-brand-txt span {
+            font-size: .68rem;
+            color: var(--muted);
+        }
+
+        .side-title {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: white;
+            line-height: 1.3;
+            margin-bottom: 12px;
+        }
+
+            .side-title .accent {
+                color: var(--red);
+            }
+
+        .side-desc {
+            font-size: .82rem;
+            color: var(--muted);
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .side-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: .8rem;
+            color: rgba(255,255,255,.55);
+        }
+
+        .step-num {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(192,0,32,.2);
+            border: 1px solid rgba(192,0,32,.3);
+            color: #FF6B6B;
+            display: grid;
+            place-items: center;
+            font-size: .72rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        /* Form area */
+        .form-area {
+            padding: 40px 36px;
+        }
+
+        .form-header {
+            margin-bottom: 28px;
+        }
+
+            .form-header h2 {
+                font-size: 1.4rem;
+                font-weight: 800;
+                color: white;
+                margin-bottom: 4px;
+            }
+
+            .form-header p {
+                color: var(--muted);
+                font-size: .83rem;
+            }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: .78rem;
+            font-weight: 700;
+            color: rgba(255,255,255,.65);
+            margin-bottom: 6px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,.25);
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 11px 38px 11px 12px;
+            background: rgba(255,255,255,.04);
+            border: 1px solid rgba(255,255,255,.07);
+            border-radius: 9px;
+            color: white;
+            font-size: .875rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+            .form-input:focus {
+                border-color: var(--red);
+                box-shadow: 0 0 0 3px rgba(192,0,32,.12);
+            }
+
+            .form-input::placeholder {
+                color: rgba(255,255,255,.18);
+            }
+
+        .toggle-pass {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: rgba(255,255,255,.25);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+            .toggle-pass:hover {
+                color: rgba(255,255,255,.55);
+            }
+
+        .error-msg {
+            background: rgba(192,0,32,.08);
+            border: 1px solid rgba(192,0,32,.2);
+            border-radius: 8px;
+            padding: 9px 12px;
+            color: #FF8080;
+            font-size: .8rem;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 14px;
+        }
+
+        .ferr {
+            font-size: .72rem;
+            color: #FF8080;
+            margin-top: 3px;
+            display: block;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: var(--red);
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: .92rem;
+            font-weight: 800;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(192,0,32,.3);
+            transition: all .2s;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+            .btn-submit:hover {
+                background: var(--red-dk);
+                transform: translateY(-1px);
+            }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 16px;
+            font-size: .83rem;
+            color: var(--muted);
+        }
+
+            .form-footer a {
+                color: var(--red);
+                text-decoration: none;
+                font-weight: 700;
+            }
+    
+    </style>
+</head>
+<body>
+
+    <div class="register-wrap">
+
+        @* Side Panel *@
+        <div class="side-panel">
+            <div class="side-brand">
+                <div class="side-brand-icon"><i class="fa-solid fa-droplet"></i></div>
+                <div class="side-brand-txt">
+                    <strong>بنك الدم الذكي</strong>
+                    <span>Smart Blood Bank</span>
+                </div>
+            </div>
+
+            <h2 class="side-title">
+                انضم إلى<br />
+                <span class="accent">منظومة</span> بنوك الدم
+            </h2>
+
+            <p class="side-desc">
+                سجّل حساباً جديداً وابدأ في إدارة عمليات التبرع بالدم بكفاءة عالية.
+            </p>
+
+            <div class="side-steps">
+                @foreach (var s in new[]
+                                {
+                                "أنشئ حسابك في ثوانٍ",
+                                "سجّل المتبرعين وتبرعاتهم",
+                                "أدر المخزون وطلبات الدم",
+                                "ربط المستشفيات بالنظام",
+                                })
+                {
+                    int i = Array.IndexOf(new[] { "أنشئ حسابك في ثوانٍ", "سجّل المتبرعين وتبرعاتهم", "أدر المخزون وطلبات الدم", "ربط المستشفيات بالنظام" }, s) + 1;
+                    <div class="step">
+                        <div class="step-num">@i</div>
+                        <span>@s</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* Form Area *@
+        <div class="form-area">
+            <div class="form-header">
+                <h2>إنشاء حساب جديد</h2>
+                <p>Create a new account | أدخل بياناتك للتسجيل</p>
+            </div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <div class="error-msg">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        @err.ErrorMessage
+                    </div>
+                }
+            }
+
+            <form asp-action="Register" asp-controller="Account" method="post">
+                @Html.AntiForgeryToken()
+
+                @* Full Name *@
+                <div class="form-group">
+                    <label class="form-label">الاسم الكامل | Full Name *</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <input asp-for="FullName" type="text" class="form-input"
+                               placeholder="أدخل اسمك الكامل..." autocomplete="name" />
+                    </div>
+                    <span asp-validation-for="FullName" class="ferr"></span>
+                </div>
+
+                @* Username + Email *@
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">اسم المستخدم | Username *</label>
+                        <div class="input-wrap">
+                            <i class="fa-solid fa-at input-icon"></i>
+                            <input asp-for="Username" type="text" class="form-input"
+                                   placeholder="username" autocomplete="username" />
+                        </div>
+                        <span asp-validation-for="Username" class="ferr"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">البريد الإلكتروني | Email *</label>
+                        <div class="input-wrap">
+                            <i class="fa-solid fa-envelope input-icon"></i>
+                            <input asp-for="Email" type="email" class="form-input"
+                                   placeholder="you@example.com" autocomplete="email" />
+                        </div>
+                        <span asp-validation-for="Email" class="ferr"></span>
+                    </div>
+                </div>
+
+                @* Password *@
+                <div class="form-group">
+                    <label class="form-label">كلمة المرور | Password *</label>
+                    <div class="input-wrap">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input asp-for="Password" type="password" class="form-input"
+                               id="pass-input" placeholder="أدخل كلمة مرور قوية..."
+                               autocomplete="new-password" />
+                        <button type="button" class="toggle-pass" onclick="togglePass()">
+                            <i class="fa-solid fa-eye" id="pass-icon"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="ferr"></span>
+                    <div id="pass-strength" style="height:4px;border-radius:2px;margin-top:6px;
+                                        background:rgba(255,255,255,.06);overflow:hidden">
+                        <div id="pass-bar" style="height:100%;width:0;transition:all .3s;border-radius:2px"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fa-solid fa-user-plus"></i>
+                    إنشاء الحساب | Create Account
+                </button>
+            </form>
+
+            <div class="form-footer">
+                لديك حساب بالفعل؟
+                <a href="/Account/Login">تسجيل الدخول | Login</a>
+            </div>
+            <div class="form-footer" style="margin-top:10px">
+                <a href="/" style="color:rgba(255,255,255,.25)">
+                    <i class="fa-solid fa-arrow-right"></i> العودة للرئيسية
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function togglePass() {
+          var inp  = document.getElementById('pass-input');
+          var icon = document.getElementById('pass-icon');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+          icon.className = inp.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+        }
+
+        // Password strength indicator
+        document.getElementById('pass-input').addEventListener('input', function () {
+          var v = this.value;
+          var bar = document.getElementById('pass-bar');
+          var score = 0;
+          if (v.length >= 6)  score++;
+          if (v.length >= 10) score++;
+          if (/[A-Z]/.test(v)) score++;
+          if (/[0-9]/.test(v)) score++;
+          if (/[^a-zA-Z0-9]/.test(v)) score++;
+          var colors = ['','#C00020','#D97706','#EAB308','#16A34A'];
+          var widths  = ['0%','25%','45%','70%','100%'];
+          bar.style.width      = widths[score]  || '0%';
+          bar.style.background = colors[score]  || 'transparent';
+        });
+    </script>
+</body>
+</html>

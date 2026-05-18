@@ -1,0 +1,270 @@
+﻿@* ==========================================================
+   📁 FOLDER : Views/Inventory/
+   📄 FILE   : Index.cshtml
+   ✅ استبدل الملف الموجود بهذا المحتوى كاملاً
+   ========================================================== *@
+@model SmartBloodBank.ViewModels.InventoryIndexVm
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "مخزون الدم | Blood Inventory";
+    int page = (int)(ViewBag.Page ?? 1);
+    int totPages = (int)(ViewBag.TotalPages ?? 1);
+    var components = ViewBag.Components as IEnumerable<SmartBloodBank.Models.BloodComponent>
+                     ?? Enumerable.Empty<SmartBloodBank.Models.BloodComponent>();
+}
+
+<div class="pg-hd">
+    <div class="pg-hd-l">
+        <h1>
+            <i class="fa-solid fa-boxes-stacked" style="color:var(--green)"></i>
+            <span data-i18n="nav_inventory">مخزون الدم</span>
+        </h1>
+        <p>إجمالي: <strong>@Model.Total</strong> وحدة</p>
+    </div>
+</div>
+
+@* Stats *@
+<div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:18px">
+    <div class="stat-card" style="--sc:var(--green);--sb:var(--green-lt)">
+        <div class="stat-ico"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="stat-info">
+            <div class="stat-val">@Model.AvailableCount</div>
+            <div class="stat-lbl" data-i18n="available">متاح | Available</div>
+        </div>
+    </div>
+    <div class="stat-card" style="--sc:var(--orange);--sb:var(--orange-lt)">
+        <div class="stat-ico"><i class="fa-solid fa-hourglass-half"></i></div>
+        <div class="stat-info">
+            <div class="stat-val">@Model.ExpiringCount</div>
+            <div class="stat-lbl" data-i18n="expiring_soon">تنتهي خلال 7 أيام</div>
+        </div>
+    </div>
+    <div class="stat-card" style="--sc:var(--blue);--sb:var(--blue-lt)">
+        <div class="stat-ico"><i class="fa-solid fa-chart-pie"></i></div>
+        <div class="stat-info">
+            <div class="stat-val">@Model.ByGroup.Count</div>
+            <div class="stat-lbl">فصائل متاحة</div>
+        </div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 250px;gap:18px">
+
+    <div>
+        @* Filters *@
+        <form method="get" action="/Inventory" class="card" style="margin-bottom:16px">
+            <div class="card-bd" style="padding:12px 16px">
+                <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center">
+
+                    <div class="search-box" style="flex:1;min-width:150px">
+                        <i class="fa-solid fa-magnifying-glass search-ico"></i>
+                        <input type="text" name="search" value="@(Model.SearchTerm ?? "")"
+                               placeholder="رقم الوحدة | Unit number..." />
+                    </div>
+
+                    <select name="bloodGroup" class="fc" style="width:110px" id="bg-sel">
+                        <option value="">🩸 الكل</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="AB">AB</option>
+                        <option value="O">O</option>
+                    </select>
+
+                    <select name="component" class="fc" style="width:130px" id="comp-sel">
+                        <option value="">كل المكوّنات</option>
+                        @foreach (var c in components)
+                        {
+                            <option value="@c.Code">@c.Name</option>
+                        }
+                    </select>
+
+                    <select name="status" class="fc" style="width:110px" id="status-sel">
+                        <option value="">كل الحالات</option>
+                        <option value="Available">متاح | Available</option>
+                        <option value="Issued">صادر | Issued</option>
+                        <option value="Expired">منتهٍ | Expired</option>
+                    </select>
+
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-filter"></i>
+                    </button>
+                    <a href="/Inventory" class="btn btn-secondary btn-sm">مسح</a>
+                </div>
+            </div>
+        </form>
+
+        @* Table *@
+        <div class="card">
+            <div class="tbl-wrap" style="border:none">
+                <table class="dt">
+                    <thead>
+                        <tr>
+                            <th data-i18n="unit_number">رقم الوحدة</th>
+                            <th data-i18n="blood_group">الفصيلة</th>
+                            <th data-i18n="component">المكوّن</th>
+                            <th>المتبرع</th>
+                            <th data-i18n="expiry">الانتهاء</th>
+                            <th>الحجم</th>
+                            <th data-i18n="status">الحالة</th>
+                            <th data-i18n="actions">إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in Model.Units)
+                        {
+                            int days = (int)((u.ExpiryDate - DateTime.Today).TotalDays);
+                            string ec = days < 0 ? "b-red"
+                            : days <= 3 ? "b-red"
+                            : days <= 7 ? "b-orange"
+                            : "b-green";
+                            string sc = u.Status switch
+                            {
+                                "Available" => "b-green",
+                                "Issued" => "b-blue",
+                                "Expired" => "b-red",
+                                _ => "b-grey"
+                            };
+                            string sa = u.Status switch
+                            {
+                                "Available" => "متاح",
+                                "Issued" => "صادر",
+                                "Expired" => "منتهٍ",
+                                _ => u.Status
+                            };
+                            <tr>
+                                <td style="font-family:monospace;font-weight:700;font-size:.8rem;color:var(--blue)">
+                                    @u.UnitNumber
+                                </td>
+                                <td>
+                                    <span class="bp">@u.BloodGroup@(u.RhFactor == "Positive" ? "+" : "-")</span>
+                                </td>
+                                <td>
+                                    <span class="badge b-blue">@(u.BloodComponent?.Name ?? "—")</span>
+                                </td>
+                                <td style="font-size:.8rem;color:var(--txt2)">
+                                    @(u.Donation?.Donor?.FullName ?? "—")
+                                </td>
+                                <td>
+                                    <span class="badge @ec">
+                                        @u.ExpiryDate.ToString("dd MMM yyyy")
+                                        @if (days >= 0 && days <= 7)
+                                        {
+                                            <text>(@days)</text>
+                                        }
+                                    </span>
+                                </td>
+                                <td style="font-size:.82rem">@u.VolumeMl مل</td>
+                                <td><span class="badge @sc">@sa</span></td>
+                                <td>
+                                    @if (u.Status == "Available")
+                                    {
+                                        <form asp-controller="Inventory" asp-action="Discard"
+                                              method="post" style="display:contents"
+                                              data-confirm="هل تريد حذف هذه الوحدة؟ | Discard this unit?">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@u.Id" />
+                                            <input type="hidden" name="reason" value="Manual discard" />
+                                            <button type="submit" class="ic-btn"
+                                                    data-tip="حذف | Discard"
+                                                    style="color:var(--accent)">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.Units.Any())
+                        {
+                            <tr>
+                                <td colspan="8">
+                                    <div class="empty">
+                                        <span class="empty-ico">📦</span>
+                                        <h3 data-i18n="no_data">لا توجد وحدات</h3>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (totPages > 1)
+            {
+                <div class="pagi">
+                    <a href="?page=@(page - 1)" class="pg-btn @(page <= 1 ? "off" : "")">‹</a>
+                    @for (int p = 1; p <= totPages; p++)
+                    {
+                        <a href="?page=@p" class="pg-btn @(p == page ? "active" : "")">@p</a>
+                    }
+                    <a href="?page=@(page + 1)" class="pg-btn @(page >= totPages ? "off" : "")">›</a>
+                </div>
+            }
+        </div>
+    </div>
+
+    @* Blood Group Panel *@
+    <div class="card" style="height:fit-content">
+        <div class="card-hd">
+            <div class="card-ttl">
+                <i class="fa-solid fa-droplet" style="color:var(--accent)"></i>
+                <span data-i18n="blood_inventory">بالفصيلة</span>
+            </div>
+        </div>
+        <div class="card-bd">
+            @{
+                int mx = Model.ByGroup.Any() ? Model.ByGroup.Max(g => g.Count) : 1;
+            }
+            @foreach (var g in Model.ByGroup.OrderByDescending(x => x.Count))
+            {
+                int pct = mx > 0 ? (int)(g.Count * 100.0 / mx) : 0;
+                string bc = g.Count < 5 ? "var(--accent)"
+                : g.Count < 15 ? "var(--orange)"
+                : "var(--green)";
+                <div style="margin-bottom:14px">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                        <span class="bp">@g.BloodGroup</span>
+                        <span style="font-weight:800;font-size:.82rem">
+                            @g.Count
+                            <small style="font-weight:400;color:var(--txt3)"> وحدة</small>
+                        </span>
+                    </div>
+                    <div class="prog">
+                        <div class="prog-bar" style="width:@pct%;background:@bc"></div>
+                    </div>
+                </div>
+            }
+            @if (!Model.ByGroup.Any())
+            {
+                <div class="empty" style="padding:18px">
+                    <p>لا توجد وحدات متاحة</p>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        document.addEventListener('DOMContentLoaded', () =>
+          App.toast('@TempData["Success"]', 'success'));
+    </script>
+}
+
+@section Scripts {
+    <script>
+        // Restore filter selections
+        (function() {
+          const vals = {
+            bg:     '@(Model.BloodGroupFilter ?? "")',
+            comp:   '@(Model.ComponentFilter ?? "")',
+            status: '@(Model.StatusFilter ?? "")',
+          };
+          document.querySelectorAll('#bg-sel option').forEach(o => { o.selected = o.value === vals.bg; });
+          document.querySelectorAll('#comp-sel option').forEach(o => { o.selected = o.value === vals.comp; });
+          document.querySelectorAll('#status-sel option').forEach(o => { o.selected = o.value === vals.status; });
+        })();
+    </script>
+}

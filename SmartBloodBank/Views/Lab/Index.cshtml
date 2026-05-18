@@ -1,0 +1,88 @@
+﻿@* ==========================================================
+   ملف: Views/Lab/Index.cshtml
+   المجلد: SmartBloodBank/Views/Lab/   ← أنشئ هذا المجلد
+   ========================================================== *@
+@* START_FILE: Lab/Index.cshtml *@
+@model IEnumerable<SmartBloodBank.Models.Donation>
+@{
+    Layout = "_Layout"; ViewData["Title"] = "المختبر | Laboratory";
+}
+
+<div class="pg-hd">
+    <div class="pg-hd-l">
+        <h1><i class="fa-solid fa-flask-vial" style="color:var(--purple)"></i><span data-i18n="nav_lab">المختبر</span></h1>
+        <p>التبرعات قيد الفحص المخبري | Donations Pending Lab Tests</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-hd">
+        <div class="card-ttl">
+            <i class="fa-solid fa-clock" style="color:var(--orange)"></i>
+            قيد الانتظار | Pending Tests
+        </div>
+        <span class="badge b-orange">@Model.Count() <span data-i18n="nav_donations">تبرع</span></span>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="tbl-wrap" style="border:none">
+            <table class="dt">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th data-i18n="full_name">المتبرع</th>
+                        <th data-i18n="blood_group">الفصيلة</th>
+                        <th data-i18n="donation_type">النوع</th>
+                        <th>الحجم</th>
+                        <th>الهيموغلوبين</th>
+                        <th data-i18n="date">التاريخ</th>
+                        <th data-i18n="actions">إجراء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model)
+                    {
+                        <tr>
+                            <td style="font-size:.78rem;color:var(--txt3)">#@d.Id</td>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:8px">
+                                    <div class="av">@d.Donor.FullName[0]</div>
+                                    <span style="font-weight:600">@d.Donor.FullName</span>
+                                </div>
+                            </td>
+                            <td><span class="bp">@d.Donor.BloodGroup@(d.Donor.RhFactor == "Positive" ? "+" : "-")</span></td>
+                            <td>
+                                <span class="badge @(d.DonationType == "WholeBlood" ? "b-blue" : "b-purple")">
+                                    @(d.DonationType == "WholeBlood" ? "دم كامل" : "فصادة")
+                                </span>
+                            </td>
+                            <td style="font-size:.83rem">@d.VolumeMl مل</td>
+                            <td style="font-size:.82rem;color:var(--txt3)">@(d.Hemoglobin.HasValue? d.Hemoglobin.Value.ToString("F1") + " g/dL":"—")</td>
+                            <td style="font-size:.78rem;color:var(--txt3)">@d.DonationDate.ToString("dd MMM yyyy")</td>
+                            <td>
+                                <a href="/Lab/EnterResults/@d.Id" class="btn btn-primary btn-sm">
+                                    <i class="fa-solid fa-vial-circle-check"></i><span data-i18n="enter_results">إدخال النتائج</span>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="empty" style="padding:60px">
+            <span class="empty-ico">🔬</span>
+            <h3>لا توجد تبرعات قيد الفحص</h3>
+            <p>جميع التبرعات تمت معالجتها | All donations processed</p>
+        </div>
+    }
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <script>document.addEventListener('DOMContentLoaded',()=>App.toast('@TempData["Success"]','success'))</script>
+}
+

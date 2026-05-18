@@ -1,0 +1,117 @@
+﻿@* ==========================================================
+   ملف: Views/Donations/Index.cshtml
+   المجلد: SmartBloodBank/Views/Donations/   ← أنشئ هذا المجلد
+   ========================================================== *@
+@model IEnumerable<SmartBloodBank.Models.Donation>
+@{
+    Layout = "_Layout"; ViewData["Title"] = "التبرعات | Donations"; var page = (int)ViewBag.Page; var tot = (int)ViewBag.TotalPages;
+}
+
+<div class="pg-hd">
+    <div class="pg-hd-l">
+        <h1><i class="fa-solid fa-heart-pulse" style="color:var(--accent)"></i><span data-i18n="nav_donations">التبرعات</span></h1>
+        <p>@ViewBag.Total <span data-i18n="nav_donations">تبرع مسجّل</span></p>
+    </div>
+    <a href="/Donations/Create" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i><span data-i18n="record_donation">تسجيل تبرع</span>
+    </a>
+</div>
+
+@* Status Tabs *@
+<div style="display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap">
+    @foreach (var (lbl, val, cls) in new[]{
+        ("الكل | All","",""),
+        ("قيد الفحص","PendingTests","b-orange"),
+        ("مقبول | Approved","Approved","b-green"),
+        ("مرفوض | Rejected","Rejected","b-red"),
+        })
+    {
+        <a href="?status=@val" class="btn @(ViewBag.Status?.ToString() == val ? "btn-primary" : "btn-secondary") btn-sm">
+            @if (!string.IsNullOrEmpty(cls))
+            {
+                <span class="badge @cls" style="font-size:.65rem">●</span>
+            }
+            @lbl
+        </a>
+    }
+</div>
+
+<div class="card">
+    <div class="tbl-wrap" style="border:none">
+        <table class="dt">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th data-i18n="full_name">المتبرع</th>
+                    <th data-i18n="blood_group">الفصيلة</th>
+                    <th data-i18n="donation_type">النوع</th>
+                    <th data-i18n="volume">الحجم</th>
+                    <th>الهيموغلوبين</th>
+                    <th data-i18n="status">الحالة</th>
+                    <th data-i18n="date">التاريخ</th>
+                    <th data-i18n="actions">إجراء</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var d in Model)
+                    {
+                        var sc = d.Status switch { "Approved" => "b-green", "Rejected" => "b-red", "PendingTests" => "b-orange", _ => "b-grey" };
+                        var sa = d.Status switch { "Approved" => "مقبول", "Rejected" => "مرفوض", "PendingTests" => "قيد الفحص", _ => d.Status };
+                        <tr>
+                            <td style="color:var(--txt3);font-size:.78rem">#@d.Id</td>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:8px">
+                                    <div class="av">@d.Donor.FullName[0]</div>
+                                    <div>
+                                        <div style="font-weight:600;font-size:.875rem">@d.Donor.FullName</div>
+                                        <div style="font-size:.72rem;color:var(--txt3)">@d.Session?.SessionDate.ToString("dd MMM")</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="bp">@d.Donor.BloodGroup@(d.Donor.RhFactor == "Positive" ? "+" : "-")</span></td>
+                            <td>
+                                <span class="badge @(d.DonationType == "WholeBlood" ? "b-blue" : "b-purple")">
+                                    @(d.DonationType == "WholeBlood" ? "دم كامل" : "فصادة")
+                                </span>
+                            </td>
+                            <td style="font-size:.83rem">@d.VolumeMl مل</td>
+                            <td style="font-size:.82rem;color:var(--txt3)">@(d.Hemoglobin.HasValue? d.Hemoglobin.Value.ToString("F1") + " g/dL":"—")</td>
+                            <td><span class="badge @sc">@sa</span></td>
+                            <td style="color:var(--txt3);font-size:.78rem">@d.DonationDate.ToString("dd MMM yyyy")</td>
+                            <td>
+                                @if (d.Status == "PendingTests")
+                                {
+                                    <a href="/Lab/EnterResults/@d.Id" class="btn btn-info btn-sm">
+                                        <i class="fa-solid fa-flask-vial"></i> مختبر
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="9"><div class="empty"><span class="empty-ico">💉</span><h3 data-i18n="no_data">لا توجد تبرعات</h3></div></td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (tot > 1)
+    {
+        <div class="pagi">
+            <a href="?page=@(page - 1)&status=@ViewBag.Status" class="pg-btn @(page <= 1 ? "off" : "")">‹</a>
+            @for (int p = 1; p <= tot; p++)
+            {
+                <a href="?page=@p&status=@ViewBag.Status" class="pg-btn @(p == page ? "active" : "")">@p</a>
+            }
+            <a href="?page=@(page + 1)&status=@ViewBag.Status" class="pg-btn @(page >= tot ? "off" : "")">›</a>
+        </div>
+    }
+</div>
+@if (TempData["Success"] != null)
+{
+    <script>document.addEventListener('DOMContentLoaded',()=>App.toast('@TempData["Success"]','success'))</script>
+}
+

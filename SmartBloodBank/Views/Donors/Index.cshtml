@@ -1,0 +1,116 @@
+﻿@* ==========================================================
+   ملف: Views/Donors/Index.cshtml
+   المجلد: SmartBloodBank/Views/Donors/   ← أنشئ هذا المجلد
+   ========================================================== *@
+@model IEnumerable<SmartBloodBank.Models.Donor>
+@{ Layout="_Layout"; var page=(int)ViewBag.Page; var tot=(int)ViewBag.TotalPages; }
+
+<div class="pg-hd">
+  <div class="pg-hd-l">
+    <h1><i class="fa-solid fa-users" style="color:var(--accent)"></i><span data-i18n="nav_donors">المتبرعون</span></h1>
+    <p>@ViewBag.Total <span data-i18n="nav_donors">متبرع</span></p>
+  </div>
+  <a href="/Donors/Create" class="btn btn-primary">
+    <i class="fa-solid fa-user-plus"></i><span data-i18n="register_donor">تسجيل متبرع</span>
+  </a>
+</div>
+
+@* Filters *@
+<form method="get" class="card" style="margin-bottom:18px">
+  <div class="card-bd" style="padding:13px 16px">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <div class="search-box" style="flex:1;min-width:180px">
+        <i class="fa-solid fa-magnifying-glass search-ico"></i>
+        <input type="text" name="search" value="@ViewData["Search"]" data-i18n-ph="search" placeholder="بحث..."/>
+      </div>
+      <select name="bloodGroup" class="fc" style="width:120px">
+        <option value="">🩸 <span data-i18n="all">الكل</span></option>
+        @foreach (var bg in new[]{"A","B","AB","O"}) {
+          <option value="@bg">@bg</option>
+        }
+      </select>
+      <select name="status" class="fc" style="width:120px">
+        <option value=""><span data-i18n="all">كل الحالات</span></option>
+        <option value="active"   data-i18n="active">نشط</option>
+        <option value="inactive" data-i18n="inactive">غير نشط</option>
+      </select>
+      <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-filter"></i><span data-i18n="filter">تصفية</span></button>
+      <a href="/Donors" class="btn btn-secondary btn-sm" data-i18n="clear">مسح</a>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="tbl-wrap" style="border:none;border-radius:var(--r)">
+    <table class="dt">
+      <thead><tr>
+        <th>#</th>
+        <th data-i18n="full_name">الاسم</th>
+        <th data-i18n="blood_group">الفصيلة</th>
+        <th data-i18n="gender">الجنس</th>
+        <th data-i18n="phone">الهاتف</th>
+        <th data-i18n="last_donation">آخر تبرع</th>
+        <th data-i18n="status">الحالة</th>
+        <th data-i18n="actions">الإجراءات</th>
+      </tr></thead>
+      <tbody>
+      @if (Model.Any()) {
+        int r=1+(page-1)*(int)ViewBag.PageSize;
+        @foreach (var d in Model) {
+          <tr>
+            <td style="color:var(--txt3);font-size:.78rem">@r++</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:9px">
+                <div class="av">@d.FullName[0]</div>
+                <div>
+                  <div style="font-weight:700;font-size:.875rem">@d.FullName</div>
+                  <div style="font-size:.72rem;color:var(--txt3)">@d.NationalId</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="bp">@d.BloodGroup@(d.RhFactor=="Positive"?"+":"-")</span></td>
+            <td>
+              <span class="badge @(d.Gender=="Male"?"b-blue":"b-purple")">
+                @(d.Gender=="Male"?"ذكر | Male":"أنثى | Female")
+              </span>
+            </td>
+            <td style="font-size:.83rem">@d.Phone</td>
+            <td style="color:var(--txt3);font-size:.78rem">
+              @(d.LastDonationDate.HasValue?d.LastDonationDate.Value.ToString("dd MMM yyyy"):"—")
+            </td>
+            <td>
+              <span class="badge @(d.IsActive?"b-green":"b-grey")">
+                @(d.IsActive?"نشط | Active":"غير نشط | Inactive")
+              </span>
+            </td>
+            <td>
+              <div style="display:flex;gap:5px">
+                <a href="/Donors/Details/@d.Id" class="ic-btn" data-tip="عرض التفاصيل"><i class="fa-solid fa-eye"></i></a>
+                <a href="/Donors/Edit/@d.Id"    class="ic-btn" data-tip="تعديل"><i class="fa-solid fa-pen"></i></a>
+                <a href="/Donations/Create?donorId=@d.Id" class="ic-btn" data-tip="تسجيل تبرع" style="color:var(--accent)">
+                  <i class="fa-solid fa-heart-pulse"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+        }
+      } else {
+        <tr><td colspan="8">
+          <div class="empty"><span class="empty-ico">👤</span><h3 data-i18n="no_data">لا يوجد متبرعون</h3><p>ابدأ بتسجيل متبرع جديد</p></div>
+        </td></tr>
+      }
+      </tbody>
+    </table>
+  </div>
+  @if (tot>1) {
+    <div class="pagi">
+      <a href="?page=@(page-1)&search=@ViewData["Search"]" class="pg-btn @(page<=1?"off":"")">‹</a>
+      @for (int p=Math.Max(1,page-2);p<=Math.Min(tot,page+2);p++) {
+        <a href="?page=@p&search=@ViewData["Search"]" class="pg-btn @(p==page?"active":"")">@p</a>
+      }
+      <a href="?page=@(page+1)&search=@ViewData["Search"]" class="pg-btn @(page>=tot?"off":"")">›</a>
+    </div>
+  }
+</div>
+@if(TempData["Success"]!=null){<script>document.addEventListener('DOMContentLoaded',()=>App.toast('@TempData["Success"]','success'))</script>}
+

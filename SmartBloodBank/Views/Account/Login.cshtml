@@ -1,0 +1,122 @@
+﻿@* ==========================================================
+   📁 FOLDER : Views/Account/
+   📄 FILE   : Login.cshtml
+   ✅ استبدل الملف الموجود بهذا المحتوى كاملاً
+   ========================================================== *@
+@model SmartBloodBank.ViewModels.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "تسجيل الدخول | Login";
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>@ViewData["Title"]</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+
+
+  <script>
+    (function() {
+      var style = document.getElementById('responsive-styles');
+      if (style) style.textContent = css;
+    })();
+  </script>
+</head>
+<body>
+
+<div class="left-panel">
+  <div class="brand">
+    <div class="brand-icon"><i class="fa-solid fa-droplet"></i></div>
+    <div class="brand-name">
+      <strong>بنك الدم الذكي</strong>
+      <span>Smart Blood Bank</span>
+    </div>
+  </div>
+  <h2 class="panel-title">
+    مرحباً بك<br/>
+    في نظام <span class="accent">بنك الدم</span>
+  </h2>
+  <p class="panel-desc">
+    سجّل دخولك للوصول إلى لوحة التحكم وإدارة المتبرعين والمخزون وطلبات الدم.
+  </p>
+  <div class="panel-features">
+    <div class="panel-feat"><i class="fa-solid fa-shield-halved feat-icon"></i><span class="feat-txt">نظام آمن ومحمي بالكامل</span></div>
+    <div class="panel-feat"><i class="fa-solid fa-gauge feat-icon"></i><span class="feat-txt">لوحة تحكم شاملة ومتكاملة</span></div>
+    <div class="panel-feat"><i class="fa-solid fa-bell feat-icon"></i><span class="feat-txt">تنبيهات فورية للحالات العاجلة</span></div>
+    <div class="panel-feat"><i class="fa-solid fa-language feat-icon"></i><span class="feat-txt">يدعم العربية والإنجليزية</span></div>
+  </div>
+</div>
+
+<div class="right-panel">
+  <div class="form-box">
+    <div class="form-header">
+      <h2>تسجيل الدخول</h2>
+      <p>أدخل بياناتك للوصول إلى النظام | Enter your credentials</p>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+      foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+      {
+        <div class="error-msg">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          @err.ErrorMessage
+        </div>
+      }
+    }
+
+    <form asp-action="Login" asp-controller="Account" method="post">
+      @Html.AntiForgeryToken()
+      <div class="form-group">
+        <label class="form-label">اسم المستخدم | Username</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-user input-icon"></i>
+          <input asp-for="Username" type="text" class="form-input"
+                 placeholder="أدخل اسم المستخدم..." autocomplete="username"/>
+        </div>
+        <span asp-validation-for="Username" style="font-size:.75rem;color:#FF8080;display:block;margin-top:4px"></span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">كلمة المرور | Password</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-lock input-icon"></i>
+          <input asp-for="Password" type="password" class="form-input"
+                 id="pass-input" placeholder="أدخل كلمة المرور..." autocomplete="current-password"/>
+          <button type="button" class="toggle-pass" onclick="togglePass()">
+            <i class="fa-solid fa-eye" id="pass-icon"></i>
+          </button>
+        </div>
+        <span asp-validation-for="Password" style="font-size:.75rem;color:#FF8080;display:block;margin-top:4px"></span>
+      </div>
+      <button type="submit" class="btn-submit">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        تسجيل الدخول | Login
+      </button>
+    </form>
+
+    <div class="divider">أو | OR</div>
+    <div class="form-footer">
+      ليس لديك حساب؟
+      <a href="/Account/Register">إنشاء حساب جديد | Register</a>
+    </div>
+    <div class="form-footer" style="margin-top:12px">
+      <a href="/" style="color:rgba(255,255,255,.3)">
+        <i class="fa-solid fa-arrow-right"></i> العودة للرئيسية
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePass() {
+  var inp  = document.getElementById('pass-input');
+  var icon = document.getElementById('pass-icon');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  icon.className = inp.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+}
+</script>
+</body>
+</html>

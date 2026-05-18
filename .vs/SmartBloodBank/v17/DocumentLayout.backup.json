@@ -1,0 +1,173 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|c:\\users\\engya\\source\\repos\\smartbloodbank\\smartbloodbank\\views\\account\\register.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|solutionrelative:smartbloodbank\\views\\account\\register.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|c:\\users\\engya\\source\\repos\\smartbloodbank\\smartbloodbank\\wwwroot\\css\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|solutionrelative:smartbloodbank\\wwwroot\\css\\app.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|c:\\users\\engya\\source\\repos\\smartbloodbank\\smartbloodbank\\views\\account\\login.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|solutionrelative:smartbloodbank\\views\\account\\login.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|c:\\users\\engya\\source\\repos\\smartbloodbank\\smartbloodbank\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|solutionrelative:smartbloodbank\\views\\home\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|c:\\users\\engya\\source\\repos\\smartbloodbank\\smartbloodbank\\controllers\\inventorycontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|solutionrelative:smartbloodbank\\controllers\\inventorycontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|c:\\users\\engya\\source\\repos\\smartbloodbank\\smartbloodbank\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|solutionrelative:smartbloodbank\\controllers\\accountcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|c:\\users\\engya\\source\\repos\\smartbloodbank\\smartbloodbank\\controllers\\donationscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|solutionrelative:smartbloodbank\\controllers\\donationscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|c:\\users\\engya\\source\\repos\\smartbloodbank\\smartbloodbank\\controllers\\bloodrequestscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|solutionrelative:smartbloodbank\\controllers\\bloodrequestscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|c:\\users\\engya\\source\\repos\\smartbloodbank\\smartbloodbank\\views\\dashboard\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{0A1F8B1B-F509-4822-9D62-38BE4E1988F9}|SmartBloodBank\\SmartBloodBank.csproj|solutionrelative:smartbloodbank\\views\\dashboard\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 3,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "app.css",
+              "DocumentMoniker": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\wwwroot\\css\\app.css",
+              "RelativeDocumentMoniker": "SmartBloodBank\\wwwroot\\css\\app.css",
+              "ToolTip": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\wwwroot\\css\\app.css",
+              "RelativeToolTip": "SmartBloodBank\\wwwroot\\css\\app.css",
+              "ViewState": "AgIAADYHAAAAAAAAAAAowD4HAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2026-04-20T14:36:10.295Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Register.cshtml",
+              "DocumentMoniker": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Views\\Account\\Register.cshtml",
+              "RelativeDocumentMoniker": "SmartBloodBank\\Views\\Account\\Register.cshtml",
+              "ToolTip": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Views\\Account\\Register.cshtml",
+              "RelativeToolTip": "SmartBloodBank\\Views\\Account\\Register.cshtml",
+              "ViewState": "AgIAAA0BAAAAAAAAAAAAAC0BAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-04-20T14:15:15.238Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "AccountController.cs",
+              "DocumentMoniker": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Controllers\\AccountController.cs",
+              "RelativeDocumentMoniker": "SmartBloodBank\\Controllers\\AccountController.cs",
+              "ToolTip": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Controllers\\AccountController.cs",
+              "RelativeToolTip": "SmartBloodBank\\Controllers\\AccountController.cs",
+              "ViewState": "AgIAAEkAAAAAAAAAAAAUwGAAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-20T14:07:09.786Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Login.cshtml",
+              "DocumentMoniker": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Views\\Account\\Login.cshtml",
+              "RelativeDocumentMoniker": "SmartBloodBank\\Views\\Account\\Login.cshtml",
+              "ToolTip": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Views\\Account\\Login.cshtml",
+              "RelativeToolTip": "SmartBloodBank\\Views\\Account\\Login.cshtml",
+              "ViewState": "AgIAACAAAAAAAAAAAAAAABYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-04-20T14:06:47.177Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Views\\Home\\Index.cshtml",
+              "RelativeDocumentMoniker": "SmartBloodBank\\Views\\Home\\Index.cshtml",
+              "ToolTip": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Views\\Home\\Index.cshtml",
+              "RelativeToolTip": "SmartBloodBank\\Views\\Home\\Index.cshtml",
+              "ViewState": "AgIAAIcDAAAAAAAAAAAcwJ8DAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-04-20T14:04:45.073Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "DonationsController.cs",
+              "DocumentMoniker": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Controllers\\DonationsController.cs",
+              "RelativeDocumentMoniker": "SmartBloodBank\\Controllers\\DonationsController.cs",
+              "ToolTip": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Controllers\\DonationsController.cs",
+              "RelativeToolTip": "SmartBloodBank\\Controllers\\DonationsController.cs",
+              "ViewState": "AgIAAHAAAAAAAAAAAAAYwH8AAAA/AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-20T14:01:30.103Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "BloodRequestsController.cs",
+              "DocumentMoniker": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Controllers\\BloodRequestsController.cs",
+              "RelativeDocumentMoniker": "SmartBloodBank\\Controllers\\BloodRequestsController.cs",
+              "ToolTip": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Controllers\\BloodRequestsController.cs",
+              "RelativeToolTip": "SmartBloodBank\\Controllers\\BloodRequestsController.cs",
+              "ViewState": "AgIAAG4AAAAAAAAAAAAYwHkAAAAdAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-20T14:01:12.937Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Views\\Dashboard\\Index.cshtml",
+              "RelativeDocumentMoniker": "SmartBloodBank\\Views\\Dashboard\\Index.cshtml",
+              "ToolTip": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Views\\Dashboard\\Index.cshtml",
+              "RelativeToolTip": "SmartBloodBank\\Views\\Dashboard\\Index.cshtml",
+              "ViewState": "AgIAAL4AAAAAAAAAAAAmwM0AAAAeAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-04-20T13:42:34.608Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "InventoryController.cs",
+              "DocumentMoniker": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Controllers\\InventoryController.cs",
+              "RelativeDocumentMoniker": "SmartBloodBank\\Controllers\\InventoryController.cs",
+              "ToolTip": "C:\\Users\\engya\\source\\repos\\SmartBloodBank\\SmartBloodBank\\Controllers\\InventoryController.cs",
+              "RelativeToolTip": "SmartBloodBank\\Controllers\\InventoryController.cs",
+              "ViewState": "AgIAAEUAAAAAAAAAAAAAAGoAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-20T13:34:44.823Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

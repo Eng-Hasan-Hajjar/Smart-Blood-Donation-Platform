@@ -1,0 +1,150 @@
+﻿@* ==========================================================
+   ملف: Views/Donors/Create.cshtml
+   المجلد: SmartBloodBank/Views/Donors/
+   ========================================================== *@
+@* START_FILE: Donors/Create.cshtml *@
+@model SmartBloodBank.ViewModels.DonorCreateVm
+@{
+    Layout = "_Layout"; ViewData["Title"] = "تسجيل متبرع | Register Donor"; ViewData["Breadcrumb"] = "<a href='/Donors'>المتبرعون</a> › تسجيل جديد";
+}
+
+<div class="pg-hd">
+    <div class="pg-hd-l">
+        <h1><i class="fa-solid fa-user-plus" style="color:var(--accent)"></i><span data-i18n="register_donor">تسجيل متبرع جديد</span></h1>
+        <p style="color:var(--txt3)">Register New Blood Donor</p>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" novalidate>
+    @Html.AntiForgeryToken()
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:18px">
+
+        <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card">
+                <div class="card-hd"><div class="card-ttl"><i class="fa-solid fa-id-card" style="color:var(--blue)"></i>البيانات الشخصية | Personal Info</div></div>
+                <div class="card-bd">
+                    <div class="fgrid fgrid-2">
+                        <div class="fg">
+                            <label class="flbl"><span data-i18n="full_name">الاسم الكامل</span> <span style="color:var(--accent)">*</span></label>
+                            <input asp-for="FullName" class="fc" data-i18n-ph="full_name" placeholder="الاسم الكامل" />
+                            <span asp-validation-for="FullName" class="ferr"></span>
+                        </div>
+                        <div class="fg">
+                            <label class="flbl" data-i18n="national_id">رقم الهوية الوطنية</label>
+                            <input asp-for="NationalId" class="fc" placeholder="اختياري | Optional" />
+                        </div>
+                    </div>
+                    <div class="fgrid fgrid-3">
+                        <div class="fg">
+                            <label class="flbl"><span data-i18n="gender">الجنس</span> <span style="color:var(--accent)">*</span></label>
+                            <select asp-for="Gender" class="fc">
+                                <option value="">-- اختر --</option>
+                                <option value="Male" data-i18n="male">ذكر | Male</option>
+                                <option value="Female" data-i18n="female">أنثى | Female</option>
+                            </select>
+                            <span asp-validation-for="Gender" class="ferr"></span>
+                        </div>
+                        <div class="fg">
+                            <label class="flbl"><span data-i18n="birth_date">تاريخ الميلاد</span> <span style="color:var(--accent)">*</span></label>
+                            <input asp-for="BirthDate" type="date" class="fc" />
+                            <span asp-validation-for="BirthDate" class="ferr"></span>
+                        </div>
+                        <div class="fg">
+                            <label class="flbl"><span data-i18n="weight">الوزن (كجم)</span> <span style="color:var(--accent)">*</span></label>
+                            <input asp-for="WeightKg" type="number" step="0.5" min="30" max="300" class="fc" placeholder="70" />
+                            <span asp-validation-for="WeightKg" class="ferr"></span>
+                        </div>
+                    </div>
+                    <div class="fgrid fgrid-2">
+                        <div class="fg">
+                            <label class="flbl"><span data-i18n="phone">الهاتف</span> <span style="color:var(--accent)">*</span></label>
+                            <input asp-for="Phone" class="fc" placeholder="05xxxxxxxx" />
+                            <span asp-validation-for="Phone" class="ferr"></span>
+                        </div>
+                        <div class="fg">
+                            <label class="flbl" data-i18n="address">العنوان</label>
+                            <input asp-for="Address" class="fc" placeholder="المدينة، الحي" />
+                        </div>
+                    </div>
+                    <div class="fg">
+                        <label class="flbl" data-i18n="notes">ملاحظات</label>
+                        <textarea asp-for="Notes" class="fc" rows="2" placeholder="أي ملاحظات طبية..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* Blood Group Panel *@
+        <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+                <div class="card-hd"><div class="card-ttl"><i class="fa-solid fa-droplet" style="color:var(--accent)"></i><span data-i18n="blood_group">فصيلة الدم</span></div></div>
+                <div class="card-bd">
+                    <div class="fg">
+                        <label class="flbl"><span data-i18n="blood_group">الفصيلة</span> <span style="color:var(--accent)">*</span></label>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px" id="bg-grid">
+                            @foreach (var bg in new[] { "A", "B", "AB", "O" })
+                            {
+                                <label class="bg-lbl" data-bg="@bg"
+                                       style="display:flex;align-items:center;justify-content:center;padding:14px;border:2px solid var(--border);border-radius:8px;font-weight:800;font-size:1.1rem;cursor:pointer;transition:all .15s">
+                                    <input type="radio" asp-for="BloodGroup" value="@bg" style="display:none" /> @bg
+                                </label>
+                            }
+                        </div>
+                        <span asp-validation-for="BloodGroup" class="ferr"></span>
+                    </div>
+                    <div class="fg">
+                        <label class="flbl"><span data-i18n="rh_factor">عامل ريسوس</span> <span style="color:var(--accent)">*</span></label>
+                        <div style="display:flex;gap:8px;margin-top:4px">
+                            <label class="rh-lbl" data-rh="Positive"
+                                   style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border:2px solid var(--border);border-radius:8px;font-weight:700;cursor:pointer;transition:all .15s">
+                                <input type="radio" asp-for="RhFactor" value="Positive" style="display:none" />
+                                <i class="fa-solid fa-plus" style="color:var(--green)"></i> موجب (+)
+                            </label>
+                            <label class="rh-lbl" data-rh="Negative"
+                                   style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border:2px solid var(--border);border-radius:8px;font-weight:700;cursor:pointer;transition:all .15s">
+                                <input type="radio" asp-for="RhFactor" value="Negative" style="display:none" />
+                                <i class="fa-solid fa-minus" style="color:var(--accent)"></i> سالب (-)
+                            </label>
+                        </div>
+                        <span asp-validation-for="RhFactor" class="ferr"></span>
+                    </div>
+                    <div style="text-align:center;padding:12px 0 4px">
+                        <span class="bp" id="bg-preview" style="font-size:1.7rem;padding:10px 30px">--</span>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-bd" style="display:flex;flex-direction:column;gap:9px">
+                    <button type="submit" class="btn btn-primary w-full" style="justify-content:center;padding:11px">
+                        <i class="fa-solid fa-floppy-disk"></i><span data-i18n="register_donor">تسجيل المتبرع</span>
+                    </button>
+                    <a href="/Donors" class="btn btn-secondary w-full" style="justify-content:center">
+                        <i class="fa-solid fa-xmark"></i><span data-i18n="cancel">إلغاء</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        let bg='',rh='';
+        const prev=document.getElementById('bg-preview');
+        document.querySelectorAll('.bg-lbl').forEach(l=>{
+          l.addEventListener('click',()=>{
+            document.querySelectorAll('.bg-lbl').forEach(x=>{x.style.borderColor='var(--border)';x.style.background='';x.style.color=''});
+            l.style.borderColor='var(--accent)';l.style.background='var(--accent-lt)';l.style.color='var(--accent)';
+            l.querySelector('input').checked=true;bg=l.dataset.bg;prev.textContent=bg+(rh==='Positive'?'+':rh==='Negative'?'-':'');
+          });
+        });
+        document.querySelectorAll('.rh-lbl').forEach(l=>{
+          l.addEventListener('click',()=>{
+            document.querySelectorAll('.rh-lbl').forEach(x=>{x.style.borderColor='var(--border)';x.style.background=''});
+            l.style.borderColor='var(--accent)';l.style.background='var(--accent-lt)';
+            l.querySelector('input').checked=true;rh=l.dataset.rh;prev.textContent=bg+(rh==='Positive'?'+':'-');
+          });
+        });
+    </script>
+}

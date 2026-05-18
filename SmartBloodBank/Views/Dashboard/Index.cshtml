@@ -1,0 +1,293 @@
+﻿@* ==========================================================
+   📁 FOLDER : Views/Dashboard/
+   📄 FILE   : Index.cshtml
+   ✅ احذف كل المحتوى الموجود والصق هذا بدلاً منه
+   ========================================================== *@
+@model SmartBloodBank.ViewModels.DashboardViewModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "لوحة التحكم | Dashboard";
+}
+
+@* ── 4 Stat Cards ── *@
+<div class="stat-grid">
+
+    <div class="stat-card" style="--sc:var(--accent);--sb:var(--accent-lt)">
+        <div class="stat-ico"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-info">
+            <div class="stat-val">@Model.TotalDonors.ToString("N0")</div>
+            <div class="stat-lbl" data-i18n="total_donors">إجمالي المتبرعين</div>
+            <div class="stat-chg up">
+                <i class="fa-solid fa-circle-check"></i>
+                <span data-i18n="active">نشطون</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card" style="--sc:var(--blue);--sb:var(--blue-lt)">
+        <div class="stat-ico"><i class="fa-solid fa-heart-pulse"></i></div>
+        <div class="stat-info">
+            <div class="stat-val">@Model.TotalDonations.ToString("N0")</div>
+            <div class="stat-lbl" data-i18n="total_donations">إجمالي التبرعات</div>
+            <div class="stat-chg up">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span data-i18n="this_month">هذا الشهر</span>: @Model.DonationsThisMonth
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-card" style="--sc:var(--green);--sb:var(--green-lt)">
+        <div class="stat-ico"><i class="fa-solid fa-boxes-stacked"></i></div>
+        <div class="stat-info">
+            <div class="stat-val">@Model.AvailableUnits.ToString("N0")</div>
+            <div class="stat-lbl" data-i18n="available_units">الوحدات المتاحة</div>
+            @if (Model.ExpiringUnits > 0)
+            {
+                <div class="stat-chg dn">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    @Model.ExpiringUnits <span data-i18n="expiring_soon">تنتهي قريباً</span>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="stat-card" style="--sc:var(--orange);--sb:var(--orange-lt)">
+        <div class="stat-ico"><i class="fa-solid fa-hand-holding-medical"></i></div>
+        <div class="stat-info">
+            <div class="stat-val">@Model.PendingRequests.ToString("N0")</div>
+            <div class="stat-lbl" data-i18n="pending_requests">الطلبات المعلّقة</div>
+            @if (Model.UrgentRequests > 0)
+            {
+                <div class="stat-chg dn">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    @Model.UrgentRequests <span data-i18n="urgent">عاجل</span>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>
+
+@* ── Main 2-col grid ── *@
+<div style="display:grid;grid-template-columns:1fr 320px;gap:18px">
+
+    @* Recent Donations Table *@
+    <div class="card">
+        <div class="card-hd">
+            <div class="card-ttl">
+                <i class="fa-solid fa-clock-rotate-left" style="color:var(--accent)"></i>
+                <span data-i18n="recent_donations">التبرعات الأخيرة</span>
+            </div>
+            <a href="/Donations" class="btn btn-ghost btn-sm" data-i18n="view">عرض الكل</a>
+        </div>
+        <div class="tbl-wrap" style="border:none;border-radius:0 0 var(--r) var(--r)">
+            <table class="dt">
+                <thead>
+                    <tr>
+                        <th data-i18n="full_name">المتبرع</th>
+                        <th data-i18n="blood_group">الفصيلة</th>
+                        <th data-i18n="donation_type">النوع</th>
+                        <th data-i18n="volume">الحجم</th>
+                        <th data-i18n="status">الحالة</th>
+                        <th data-i18n="date">التاريخ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RecentDonations != null && Model.RecentDonations.Any())
+                    {
+                        foreach (var d in Model.RecentDonations)
+                        {
+                            string sc = d.Status switch
+                            {
+                                "Approved" => "b-green",
+                                "Rejected" => "b-red",
+                                "PendingTests" => "b-orange",
+                                _ => "b-grey"
+                            };
+                            string sa = d.Status switch
+                            {
+                                "Approved" => "مقبول",
+                                "Rejected" => "مرفوض",
+                                "PendingTests" => "قيد الفحص",
+                                _ => d.Status
+                            };
+                            <tr>
+                                <td>
+                                    <div style="display:flex;align-items:center;gap:8px">
+                                        <div class="av">@d.DonorName[0]</div>
+                                        <span style="font-weight:600;max-width:110px;
+                                                             overflow:hidden;text-overflow:ellipsis;
+                                                             white-space:nowrap">
+                                            @d.DonorName
+                                        </span>
+                                    </div>
+                                </td>
+                                <td><span class="bp">@d.BloodGroup</span></td>
+                                <td>
+                                    <span class="badge @(d.DonationType == "WholeBlood" ? "b-blue" : "b-purple")">
+                                        @(d.DonationType == "WholeBlood" ? "دم كامل" : "فصادة")
+                                    </span>
+                                </td>
+                                <td style="font-size:.8rem">@d.VolumeMl مل</td>
+                                <td><span class="badge @sc">@sa</span></td>
+                                <td style="color:var(--txt3);font-size:.78rem">
+                                    @d.DonationDate.ToString("dd MMM yy")
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty">
+                                    <span class="empty-ico">💉</span>
+                                    <h3 data-i18n="no_data">لا توجد تبرعات بعد</h3>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @* Right Panel *@
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+        @* Blood Inventory *@
+        <div class="card">
+            <div class="card-hd">
+                <div class="card-ttl">
+                    <i class="fa-solid fa-droplet" style="color:var(--accent)"></i>
+                    <span data-i18n="blood_inventory">مخزون الدم</span>
+                </div>
+                <a href="/Inventory" class="ic-btn">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:12px"></i>
+                </a>
+            </div>
+            <div class="card-bd" style="padding:14px">
+                @if (Model.BloodGroupInventory != null && Model.BloodGroupInventory.Any())
+                {
+                    int mx = Model.BloodGroupInventory.Max(g => g.Count);
+                    foreach (var g in Model.BloodGroupInventory.OrderByDescending(x => x.Count))
+                    {
+                        int pct = mx > 0 ? (int)(g.Count * 100.0 / mx) : 0;
+                        string bc = g.Count < 5 ? "var(--accent)"
+                        : g.Count < 15 ? "var(--orange)"
+                        : "var(--green)";
+                        <div style="margin-bottom:12px">
+                            <div style="display:flex;justify-content:space-between;
+                                                align-items:center;margin-bottom:4px">
+                                <span class="bp">@g.BloodGroup</span>
+                                <span style="font-size:.79rem;font-weight:700;color:var(--txt2)">
+                                    @g.Count <span data-i18n="units" style="font-weight:400;color:var(--txt3)">وحدة</span>
+                                </span>
+                            </div>
+                            <div class="prog">
+                                <div class="prog-bar" style="width:@pct%;background:@bc"></div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty" style="padding:18px">
+                        <span class="empty-ico">🩸</span>
+                        <p>لا توجد وحدات متاحة</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* Urgent Requests *@
+        @if (Model.PendingRequestsList != null && Model.PendingRequestsList.Any())
+        {
+            <div class="card">
+                <div class="card-hd">
+                    <div class="card-ttl">
+                        <i class="fa-solid fa-triangle-exclamation" style="color:var(--orange)"></i>
+                        <span data-i18n="urgent_requests">الطلبات العاجلة</span>
+                    </div>
+                </div>
+                <div class="card-bd" style="padding:10px;display:flex;flex-direction:column;gap:7px">
+                    @foreach (var r in Model.PendingRequestsList.Take(4))
+                    {
+                        string borderC = r.Priority == "Urgent" ? "var(--accent)" : "var(--border)";
+                        <div style="padding:9px 11px;background:var(--hover);border-radius:8px;
+                                            border-right:3px solid @borderC">
+                            <div style="display:flex;justify-content:space-between;align-items:center">
+                                <span style="font-size:.82rem;font-weight:700">
+                                    @(r.Hospital?.Name ?? "—")
+                                </span>
+                                <span class="badge @(r.Priority == "Urgent" ? "b-red" : "b-grey")">
+                                    @(r.Priority == "Urgent" ? "عاجل" : "عادي")
+                                </span>
+                            </div>
+                            <div style="font-size:.72rem;color:var(--txt3);margin-top:2px">
+                                @r.RequestDate.ToString("dd MMM yyyy")
+                                · @r.Items.Count عنصر
+                            </div>
+                        </div>
+                    }
+                    <a href="/BloodRequests"
+                       class="btn btn-secondary btn-sm w-full"
+                       style="justify-content:center;margin-top:4px"
+                       data-i18n="view">
+                        عرض الكل
+                    </a>
+                </div>
+            </div>
+        }
+
+        @* Quick Actions *@
+        <div class="card">
+            <div class="card-hd">
+                <div class="card-ttl">
+                    <i class="fa-solid fa-bolt" style="color:var(--blue)"></i>
+                    <span data-i18n="quick_actions">إجراءات سريعة</span>
+                </div>
+            </div>
+            <div class="card-bd" style="padding:12px;display:flex;flex-direction:column;gap:8px">
+                <a href="/Donors/Create" class="btn btn-primary w-full" style="justify-content:center">
+                    <i class="fa-solid fa-user-plus"></i>
+                    <span data-i18n="register_donor">تسجيل متبرع</span>
+                </a>
+                <a href="/Donations/Create" class="btn btn-secondary w-full" style="justify-content:center">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <span data-i18n="record_donation">تسجيل تبرع</span>
+                </a>
+                <a href="/BloodRequests/Create" class="btn btn-secondary w-full" style="justify-content:center">
+                    <i class="fa-solid fa-hand-holding-medical"></i>
+                    <span data-i18n="submit_request">تقديم طلب دم</span>
+                </a>
+                <a href="/Lab" class="btn btn-secondary w-full" style="justify-content:center">
+                    <i class="fa-solid fa-flask-vial"></i>
+                    <span data-i18n="nav_lab">المختبر</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@* Expiry Warning *@
+@if (Model.ExpiringUnits > 0)
+{
+    <div class="alert alert-warning" style="margin-top:18px">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>
+            تنبيه: <strong>@Model.ExpiringUnits وحدة دم</strong>
+            ستنتهي صلاحيتها خلال 7 أيام.
+            <a href="/Inventory" style="color:inherit;font-weight:800">عرض المخزون</a>
+        </span>
+    </div>
+}
+
+@if (TempData["Success"] != null)
+{
+    <script>
+        document.addEventListener('DOMContentLoaded', () =>
+            App.toast('@TempData["Success"]', 'success'));
+    </script>
+}

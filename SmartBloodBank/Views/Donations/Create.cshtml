@@ -1,0 +1,101 @@
+﻿@* ==========================================================
+   ملف: Views/Donations/Create.cshtml
+   المجلد: SmartBloodBank/Views/Donations/
+   ========================================================== *@
+@* START_FILE: Donations/Create.cshtml *@
+@model SmartBloodBank.ViewModels.DonationCreateVm
+@{
+    Layout = "_Layout"; ViewData["Title"] = "تسجيل تبرع | Record Donation"; ViewData["Breadcrumb"] = "<a href='/Donations'>التبرعات</a> › تسجيل جديد";
+}
+
+<div class="pg-hd">
+    <div class="pg-hd-l">
+        <h1><i class="fa-solid fa-heart-pulse" style="color:var(--accent)"></i><span data-i18n="record_donation">تسجيل تبرع جديد</span></h1>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" novalidate>
+    @Html.AntiForgeryToken()
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:18px">
+
+        <div class="card">
+            <div class="card-hd"><div class="card-ttl"><i class="fa-solid fa-user" style="color:var(--blue)"></i>معلومات التبرع | Donation Info</div></div>
+            <div class="card-bd">
+                <div class="fg">
+                    <label class="flbl"><span data-i18n="full_name">المتبرع</span> <span style="color:var(--accent)">*</span></label>
+                    @if (Model.DonorId > 0)
+                    {
+                        <input type="hidden" asp-for="DonorId" />
+                        <div style="padding:10px 13px;background:var(--accent-lt);border-radius:var(--r-sm);font-weight:700;color:var(--accent)">
+                            <i class="fa-solid fa-user"></i> @Model.DonorName
+                        </div>
+                    }
+                    else
+                    {
+                        <select asp-for="DonorId" class="fc">
+                            <option value="">-- اختر المتبرع --</option>
+                            @foreach (var d in (IEnumerable<SmartBloodBank.Models.Donor>)ViewBag.Donors)
+                            {
+                                <option value="@d.Id">@d.FullName — @d.BloodGroup@(d.RhFactor == "Positive" ? "+" : "-")</option>
+                            }
+                        </select>
+                    }
+                    <span asp-validation-for="DonorId" class="ferr"></span>
+                </div>
+                <div class="fgrid fgrid-2">
+                    <div class="fg">
+                        <label class="flbl"><span data-i18n="donation_type">نوع التبرع</span> <span style="color:var(--accent)">*</span></label>
+                        <select asp-for="DonationType" class="fc">
+                            <option value="WholeBlood" data-i18n="whole_blood">دم كامل | Whole Blood</option>
+                            <option value="Apheresis" data-i18n="apheresis">فصادة | Apheresis</option>
+                        </select>
+                    </div>
+                    <div class="fg">
+                        <label class="flbl"><span data-i18n="date">تاريخ التبرع</span> <span style="color:var(--accent)">*</span></label>
+                        <input asp-for="DonationDate" type="date" class="fc" />
+                    </div>
+                </div>
+                <div class="fgrid fgrid-2">
+                    <div class="fg">
+                        <label class="flbl"><span data-i18n="volume">الحجم (مل)</span> <span style="color:var(--accent)">*</span></label>
+                        <input asp-for="VolumeMl" type="number" min="100" max="1000" class="fc" placeholder="450" />
+                        <span asp-validation-for="VolumeMl" class="ferr"></span>
+                    </div>
+                    <div class="fg">
+                        <label class="flbl" data-i18n="hemoglobin">الهيموغلوبين (g/dL)</label>
+                        <input asp-for="Hemoglobin" type="number" step="0.1" class="fc" placeholder="12.5" />
+                    </div>
+                </div>
+                <div class="fg">
+                    <label class="flbl" data-i18n="notes">ملاحظات</label>
+                    <textarea asp-for="Notes" class="fc" rows="2" placeholder="أي ملاحظات..."></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="height:fit-content">
+            <div class="card-hd"><div class="card-ttl"><i class="fa-solid fa-circle-info" style="color:var(--blue)"></i>معايير الأهلية | Eligibility</div></div>
+            <div class="card-bd" style="display:flex;flex-direction:column;gap:8px">
+                @foreach (var (ic, lbl, cl) in new[]{
+                                ("fa-weight-scale","الوزن لا يقل عن 50 كجم | Min. 50 kg weight","b-green"),
+                                ("fa-calendar","56 يوماً منذ آخر تبرع | 56 days since last","b-blue"),
+                                ("fa-ban","لا يوجد إرجاء نشط | No active deferral","b-orange"),
+                                ("fa-droplet","الهيموغلوبين ≥ 12.5 g/dL","b-purple"),
+                                })
+                {
+                    <div class="mini-stat">
+                        <span class="badge @cl" style="width:28px;height:28px;border-radius:50%;justify-content:center">
+                            <i class="fa-solid @ic" style="font-size:11px"></i>
+                        </span>
+                        <span style="font-size:.78rem;color:var(--txt2)">@lbl</span>
+                    </div>
+                }
+                <hr style="border:none;border-top:1px solid var(--border);margin:4px 0" />
+                <button type="submit" class="btn btn-primary w-full" style="justify-content:center">
+                    <i class="fa-solid fa-floppy-disk"></i><span data-i18n="record_donation">حفظ التبرع</span>
+                </button>
+                <a href="/Donations" class="btn btn-secondary w-full" style="justify-content:center" data-i18n="cancel">إلغاء</a>
+            </div>
+        </div>
+    </div>
+</form>

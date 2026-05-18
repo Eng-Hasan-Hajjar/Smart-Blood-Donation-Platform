@@ -1,0 +1,170 @@
+﻿@* ==========================================================
+   ملف: Views/Hospitals/Details.cshtml
+   المجلد: SmartBloodBank/Views/Hospitals/
+   ========================================================== *@
+@* START_FILE: Hospitals/Details.cshtml *@
+@model SmartBloodBank.Models.Hospital
+@{
+    Layout = "_Layout"; ViewData["Title"] = Model.Name; ViewData["Breadcrumb"] = $"<a href='/Hospitals'>المستشفيات</a> › {Model.Name}";
+}
+
+@* ── Hero ── *@
+<div class="card" style="margin-bottom:18px">
+    <div style="padding:26px 24px;background:linear-gradient(135deg,var(--blue) 0%,var(--sky) 100%);border-radius:var(--r) var(--r) 0 0;position:relative;overflow:hidden">
+        <div style="position:absolute;right:-15px;top:-15px;font-size:90px;opacity:.08">🏥</div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px">
+            <div>
+                <div style="font-size:1.4rem;font-weight:800;color:#fff">@Model.Name</div>
+                <div style="color:rgba(255,255,255,.75);font-size:.88rem;margin-top:5px">
+                    <i class="fa-solid fa-location-dot"></i> @Model.City — @Model.Address
+                </div>
+                <div style="color:rgba(255,255,255,.75);font-size:.82rem;margin-top:3px">
+                    <i class="fa-solid fa-phone"></i> @Model.Phone
+                </div>
+                <div style="margin-top:12px">
+                    <span class="badge" style="background:@(Model.IsActive ? "rgba(74,222,128,.25)" : "rgba(255,255,255,.15)");color:@(Model.IsActive ? "#4ADE80" : "rgba(255,255,255,.7)")">
+                        @(Model.IsActive ? "نشط | Active" : "غير نشط | Inactive")
+                    </span>
+                </div>
+            </div>
+            <div style="display:flex;gap:8px">
+                <a href="/BloodRequests/Create" class="btn btn-secondary" style="color:#fff;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.1)">
+                    <i class="fa-solid fa-hand-holding-medical"></i><span data-i18n="submit_request">طلب دم</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @* Stats Strip *@
+    <div style="display:grid;grid-template-columns:repeat(3,1fr)">
+        @{
+            var reqs = (IEnumerable<SmartBloodBank.Models.BloodRequest>)ViewBag.Requests;
+        }
+        @foreach (var (ic, lbl, val) in new[]{
+                ("fa-building","أقسام | Departments",$"{Model.Departments.Count}"),
+                ("fa-hand-holding-medical","إجمالي الطلبات | Total Requests",$"{reqs?.Count() ?? 0}"),
+                ("fa-clock","طلبات معلّقة | Pending",$"{reqs?.Count(r=>r.Status=="Pending") ?? 0}"),
+                })
+        {
+            <div style="padding:16px;text-align:center;border-right:1px solid var(--border)">
+                <div style="color:var(--blue);font-size:1.1rem;margin-bottom:3px"><i class="fa-solid @ic"></i></div>
+                <div style="font-size:.7rem;color:var(--txt3);margin-bottom:2px">@lbl</div>
+                <div style="font-weight:800;font-size:1rem">@val</div>
+            </div>
+        }
+    </div>
+</div>
+
+@* 2-col grid *@
+<div style="display:grid;grid-template-columns:1fr 340px;gap:18px">
+
+    @* Requests History *@
+    <div class="card">
+        <div class="card-hd">
+            <div class="card-ttl"><i class="fa-solid fa-list-check" style="color:var(--blue)"></i><span data-i18n="requests">طلبات الدم</span></div>
+            <a href="/BloodRequests/Create" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-plus"></i><span data-i18n="submit_request">طلب جديد</span>
+            </a>
+        </div>
+        @if (reqs != null && reqs.Any())
+        {
+            <div class="tbl-wrap" style="border:none">
+                <table class="dt">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th data-i18n="priority">الأولوية</th>
+                            <th>العناصر</th>
+                            <th data-i18n="date">التاريخ</th>
+                            <th data-i18n="status">الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in reqs)
+                        {
+                            var sc = r.Status switch { "Pending" => "b-orange", "Fulfilled" => "b-green", "Cancelled" => "b-grey", _ => "b-grey" };
+                            var sa = r.Status switch { "Pending" => "معلّق", "Fulfilled" => "مكتمل", "Cancelled" => "ملغي", _ => r.Status };
+                            <tr>
+                                <td style="font-size:.78rem;color:var(--txt3)">#@r.Id</td>
+                                <td><span class="badge @(r.Priority == "Urgent" ? "b-red" : "b-blue")">@(r.Priority == "Urgent" ? "⚡ عاجل" : "عادي")</span></td>
+                                <td>
+                                    <div style="display:flex;gap:3px;flex-wrap:wrap">
+                                        @foreach (var it in r.Items.Take(3))
+                                        {
+                                            <span class="badge b-purple" style="font-size:.65rem">@it.BloodGroup@(it.RhFactor == "Positive" ? "+" : "-")×@it.QuantityUnits</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td style="font-size:.78rem;color:var(--txt3)">@r.RequestDate.ToString("dd MMM yy")</td>
+                                <td><span class="badge @sc">@sa</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty" style="padding:40px"><span class="empty-ico">📋</span><h3>لا توجد طلبات سابقة</h3></div>
+        }
+    </div>
+
+    @* Right: Departments + Add Dept *@
+    <div style="display:flex;flex-direction:column;gap:14px">
+
+        @* Departments List *@
+        <div class="card">
+            <div class="card-hd"><div class="card-ttl"><i class="fa-solid fa-building" style="color:var(--sky)"></i><span data-i18n="department">الأقسام | Departments</span></div></div>
+            <div class="card-bd" style="padding:12px;display:flex;flex-direction:column;gap:7px">
+                @if (Model.Departments.Any())
+                {
+                    @foreach (var dept in Model.Departments)
+                    {
+                        <div class="mini-stat" style="justify-content:space-between">
+                            <div style="display:flex;align-items:center;gap:8px">
+                                <span class="badge b-sky"><i class="fa-solid fa-door-open"></i></span>
+                                <span style="font-weight:600;font-size:.85rem">@dept.Name</span>
+                            </div>
+                            @if (!string.IsNullOrEmpty(dept.Phone))
+                            {
+                                <span style="font-size:.75rem;color:var(--txt3)">@dept.Phone</span>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty" style="padding:16px"><p>لا توجد أقسام مضافة</p></div>
+                }
+            </div>
+        </div>
+
+        @* Add Department Form *@
+        <div class="card">
+            <div class="card-hd"><div class="card-ttl"><i class="fa-solid fa-plus" style="color:var(--green)"></i><span data-i18n="add_dept">إضافة قسم جديد</span></div></div>
+            <div class="card-bd">
+                <form asp-controller="Hospitals" asp-action="AddDepartment" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="hospitalId" value="@Model.Id" />
+                    <div class="fg">
+                        <label class="flbl" data-i18n="dept_name">اسم القسم</label>
+                        <input type="text" name="name" class="fc" placeholder="قسم الطوارئ..." required />
+                    </div>
+                    <div class="fg">
+                        <label class="flbl" data-i18n="phone">هاتف القسم</label>
+                        <input type="text" name="phone" class="fc" placeholder="اختياري" />
+                    </div>
+                    <button type="submit" class="btn btn-success w-full" style="justify-content:center">
+                        <i class="fa-solid fa-plus"></i><span data-i18n="add_dept">إضافة القسم</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <script>document.addEventListener('DOMContentLoaded',()=>App.toast('@TempData["Success"]','success'))</script>
+}

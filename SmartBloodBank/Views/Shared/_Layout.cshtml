@@ -1,0 +1,209 @@
+﻿@* ==========================================================
+   ملف: Views/Shared/_Layout.cshtml
+   المجلد: SmartBloodBank/Views/Shared/
+   الإجراء: استبدل الملف الموجود بهذا المحتوى كاملاً
+   ========================================================== *@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – بنك الدم الذكي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+
+    @* Mobile overlay *@
+    <div class="overlay" id="sb-overlay"></div>
+
+    <div class="app-shell">
+
+        @* ══════════════ SIDEBAR ══════════════ *@
+        <aside class="sidebar" id="sidebar">
+
+            @* Brand *@
+            <a class="sidebar-brand" href="/Dashboard" style="text-decoration:none">
+                <div class="brand-icon"><i class="fa-solid fa-droplet"></i></div>
+                <div class="brand-name">
+                    <strong>بنك الدم الذكي</strong>
+                    <span>Smart Blood Bank</span>
+                </div>
+            </a>
+
+            @* Nav *@
+            <nav class="sidebar-nav">
+
+                <div class="nav-sec-lbl" data-i18n="nav_main">الرئيسية</div>
+
+                <a class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Dashboard" ? "active" : "")"
+                   href="/Dashboard">
+                    <i class="fa-solid fa-gauge nav-icon"></i>
+                    <span class="nav-lbl" data-i18n="nav_dashboard">لوحة التحكم</span>
+                </a>
+
+                <div class="nav-sec-lbl" data-i18n="nav_donor_section">المتبرعون والتبرعات</div>
+
+                <a class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Donors" ? "active" : "")"
+                   href="/Donors">
+                    <i class="fa-solid fa-users nav-icon"></i>
+                    <span class="nav-lbl" data-i18n="nav_donors">المتبرعون</span>
+                </a>
+
+                <a class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Donations" ? "active" : "")"
+                   href="/Donations">
+                    <i class="fa-solid fa-heart-pulse nav-icon"></i>
+                    <span class="nav-lbl" data-i18n="nav_donations">التبرعات</span>
+                </a>
+
+                <a class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Lab" ? "active" : "")"
+                   href="/Lab">
+                    <i class="fa-solid fa-flask-vial nav-icon"></i>
+                    <span class="nav-lbl" data-i18n="nav_lab">المختبر</span>
+                </a>
+
+                <div class="nav-sec-lbl" data-i18n="nav_blood">إدارة الدم</div>
+
+                <a class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Inventory" ? "active" : "")"
+                   href="/Inventory">
+                    <i class="fa-solid fa-boxes-stacked nav-icon"></i>
+                    <span class="nav-lbl" data-i18n="nav_inventory">المخزون</span>
+                </a>
+
+                <a class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "BloodRequests" ? "active" : "")"
+                   href="/BloodRequests">
+                    <i class="fa-solid fa-hand-holding-medical nav-icon"></i>
+                    <span class="nav-lbl" data-i18n="nav_requests">طلبات الدم</span>
+                </a>
+
+                <div class="nav-sec-lbl" data-i18n="nav_hosp_section">المستشفيات</div>
+
+                <a class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Hospitals" ? "active" : "")"
+                   href="/Hospitals">
+                    <i class="fa-solid fa-hospital nav-icon"></i>
+                    <span class="nav-lbl" data-i18n="nav_hospitals">المستشفيات</span>
+                </a>
+
+                <div class="nav-sec-lbl" data-i18n="nav_system">النظام</div>
+
+                <a class="nav-item" href="#">
+                    <i class="fa-solid fa-chart-bar nav-icon"></i>
+                    <span class="nav-lbl" data-i18n="nav_reports">التقارير</span>
+                </a>
+
+                <a class="nav-item" href="#">
+                    <i class="fa-solid fa-gear nav-icon"></i>
+                    <span class="nav-lbl" data-i18n="nav_settings">الإعدادات</span>
+                </a>
+
+            </nav>
+
+            @* Footer *@
+            <div class="sidebar-footer">
+                <a class="nav-item" href="/Account/Logout" style="color:var(--accent)">
+                    <i class="fa-solid fa-right-from-bracket nav-icon"></i>
+                    <span class="nav-lbl" data-i18n="nav_logout">تسجيل الخروج</span>
+                </a>
+            </div>
+
+        </aside>
+
+        @* ══════════════ MAIN ══════════════ *@
+        <div class="main-content">
+
+            @* ── Topbar ── *@
+            <header class="topbar">
+                <div class="topbar-left">
+
+                    @* Sidebar toggle *@
+                    <button class="ic-btn" onclick="toggleSidebar()" data-tip="القائمة الجانبية" style="flex-shrink:0">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+
+                    @* Title & Breadcrumb *@
+                    <div style="min-width:0">
+                        <div class="page-ttl">@ViewData["Title"]</div>
+                        @if (ViewData["Breadcrumb"] != null)
+                        {
+                            <div class="breadcrumb">@Html.Raw(ViewData["Breadcrumb"])</div>
+                        }
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+
+                    @* Global Search *@
+                    <div class="search-box" style="max-width:220px;display:none" id="gs-wrap">
+                        <i class="fa-solid fa-magnifying-glass search-ico"></i>
+                        <input id="global-search" type="text" data-i18n-ph="search" placeholder="بحث..." />
+                    </div>
+
+                    @* Language Toggle *@
+                    <div class="tgl lang-tgl">
+                        <button class="tgl-opt" data-lang="ar" onclick="setLang('ar')">ع</button>
+                        <button class="tgl-opt" data-lang="en" onclick="setLang('en')">EN</button>
+                    </div>
+
+                    @* Theme Toggle *@
+                    <div class="tgl theme-tgl">
+                        <button class="tgl-opt" data-theme="light" onclick="setTheme('light')" data-tip="فاتح">
+                            <i class="fa-solid fa-sun" style="font-size:11px"></i>
+                        </button>
+                        <button class="tgl-opt" data-theme="dark" onclick="setTheme('dark')" data-tip="داكن">
+                            <i class="fa-solid fa-moon" style="font-size:11px"></i>
+                        </button>
+                    </div>
+
+                    @* Notifications *@
+                    <div class="dd">
+                        <button class="ic-btn notif-dot" data-dd="notif-dd">
+                            <i class="fa-solid fa-bell"></i>
+                        </button>
+                        <div class="dd-menu" id="notif-dd" style="width:280px">
+                            <div style="padding:11px 14px;font-weight:700;font-size:.85rem;border-bottom:1px solid var(--border)">
+                                الإشعارات | Notifications
+                            </div>
+                            <div style="padding:24px;text-align:center;color:var(--txt3);font-size:.82rem">
+                                <i class="fa-solid fa-bell-slash" style="font-size:24px;display:block;margin-bottom:8px;opacity:.4"></i>
+                                لا توجد إشعارات جديدة
+                            </div>
+                        </div>
+                    </div>
+
+                    @* User Menu *@
+                    <div class="dd">
+                        <div class="av" data-dd="user-dd" style="cursor:pointer">
+                            @(User?.Identity?.Name?.Substring(0, 1).ToUpper() ?? "U")
+                        </div>
+                        <div class="dd-menu" id="user-dd">
+                            <div style="padding:11px 14px;border-bottom:1px solid var(--border)">
+                                <div style="font-weight:700;font-size:.88rem">@User?.Identity?.Name</div>
+                                <div style="font-size:.72rem;color:var(--txt3)">مسؤول النظام | Admin</div>
+                            </div>
+                            <a class="dd-item" href="#"><i class="fa-solid fa-user"></i><span data-i18n="nav_profile">ملفي الشخصي</span></a>
+                            <a class="dd-item" href="#"><i class="fa-solid fa-gear"></i><span data-i18n="nav_settings">الإعدادات</span></a>
+                            <div class="dd-div"></div>
+                            <a class="dd-item" href="/Account/Logout" style="color:var(--accent)">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                <span data-i18n="nav_logout">تسجيل الخروج</span>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </header>
+
+            @* ── Page Body ── *@
+            <main class="page-body">
+                @RenderBody()
+            </main>
+
+        </div>
+    </div>
+
+    <script src="~/js/app.js" asp-append-version="true"></script>
+    @RenderSection("Scripts", required: false)
+
+</body>
+</html>

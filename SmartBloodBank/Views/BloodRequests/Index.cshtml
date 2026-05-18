@@ -1,0 +1,131 @@
+﻿@* ==========================================================
+   ملف: Views/BloodRequests/Index.cshtml
+   المجلد: SmartBloodBank/Views/BloodRequests/   ← أنشئ هذا المجلد
+   ========================================================== *@
+@model IEnumerable<SmartBloodBank.Models.BloodRequest>
+@{
+    Layout = "_Layout"; ViewData["Title"] = "طلبات الدم | Blood Requests"; var page = (int)ViewBag.Page; var tot = (int)ViewBag.TotalPages;
+}
+
+<div class="pg-hd">
+    <div class="pg-hd-l">
+        <h1><i class="fa-solid fa-hand-holding-medical" style="color:var(--orange)"></i><span data-i18n="nav_requests">طلبات الدم</span></h1>
+        <p>@ViewBag.Total <span data-i18n="nav_requests">طلب مسجّل</span></p>
+    </div>
+    <a href="/BloodRequests/Create" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i><span data-i18n="submit_request">تقديم طلب</span>
+    </a>
+</div>
+
+@* Status Tabs *@
+<div style="display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap">
+    @foreach (var (lbl, val) in new[] { ("الكل | All", ""), ("معلّق | Pending", "Pending"), ("مكتمل | Fulfilled", "Fulfilled"), ("ملغي | Cancelled", "Cancelled") })
+    {
+        <a href="?status=@val" class="btn @(ViewBag.Status?.ToString() == val ? "btn-primary" : "btn-secondary") btn-sm">@lbl</a>
+    }
+</div>
+
+<div class="card">
+    <div class="tbl-wrap" style="border:none">
+        <table class="dt">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th data-i18n="hospital">المستشفى</th>
+                    <th data-i18n="priority">الأولوية</th>
+                    <th>العناصر المطلوبة</th>
+                    <th data-i18n="date">التاريخ</th>
+                    <th data-i18n="status">الحالة</th>
+                    <th data-i18n="actions">الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    @foreach (var r in Model)
+                    {
+                        var sc = r.Status switch { "Pending" => "b-orange", "Fulfilled" => "b-green", "Cancelled" => "b-grey", _ => "b-grey" };
+                        var sa = r.Status switch { "Pending" => "معلّق", "Fulfilled" => "مكتمل", "Cancelled" => "ملغي", _ => r.Status };
+                        <tr>
+                            <td style="font-size:.78rem;color:var(--txt3)">#@r.Id</td>
+                            <td>
+                                <a href="/Hospitals/Details/@r.HospitalId" style="font-weight:700;color:var(--txt1);text-decoration:none">@r.Hospital?.Name</a>
+                                <div style="font-size:.72rem;color:var(--txt3)">@r.Hospital?.City</div>
+                            </td>
+                            <td>
+                                @if (r.Priority == "Urgent")
+                                {
+                                    <span class="badge b-red"><i class="fa-solid fa-bolt"></i> عاجل | Urgent</span>
+                                }
+                                else
+                                {
+                                    <span class="badge b-blue">عادي | Normal</span>
+                                }
+                            </td>
+                            <td>
+                                <div style="display:flex;gap:4px;flex-wrap:wrap;max-width:180px">
+                                    @foreach (var it in r.Items.Take(3))
+                                    {
+                                        <span class="badge b-purple" style="font-size:.67rem">
+                                            @it.BloodGroup@(it.RhFactor == "Positive" ? "+" : "-") ×@it.QuantityUnits
+                                        </span>
+                                    }
+                                    @if (r.Items.Count > 3)
+                                    {
+                                        <span class="badge b-grey">+@(r.Items.Count - 3)</span>
+                                    }
+                                </div>
+                            </td>
+                            <td style="font-size:.78rem;color:var(--txt3)">@r.RequestDate.ToString("dd MMM yyyy")</td>
+                            <td><span class="badge @sc">@sa</span></td>
+                            <td>
+                                @if (r.Status == "Pending")
+                                {
+                                    <div style="display:flex;gap:5px">
+                                        <form asp-controller="BloodRequests" asp-action="UpdateStatus" method="post" style="display:contents">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="status" value="Fulfilled" />
+                                            <button type="submit" class="btn btn-success btn-sm" data-tip="موافقة | Approve">
+                                                <i class="fa-solid fa-check"></i><span data-i18n="approve">موافقة</span>
+                                            </button>
+                                        </form>
+                                        <form asp-controller="BloodRequests" asp-action="UpdateStatus" method="post" style="display:contents"
+                                              data-confirm="هل تريد رفض هذا الطلب؟ | Reject this request?">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="status" value="Cancelled" />
+                                            <button type="submit" class="ic-btn" data-tip="رفض | Reject" style="color:var(--accent)">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="7"><div class="empty"><span class="empty-ico">🏥</span><h3 data-i18n="no_data">لا توجد طلبات</h3></div></td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (tot > 1)
+    {
+        <div class="pagi">
+            <a href="?page=@(page - 1)&status=@ViewBag.Status" class="pg-btn @(page <= 1 ? "off" : "")">‹</a>
+            @for (int p = 1; p <= tot; p++)
+            {
+                <a href="?page=@p&status=@ViewBag.Status" class="pg-btn @(p == page ? "active" : "")">@p</a>
+            }
+            <a href="?page=@(page + 1)&status=@ViewBag.Status" class="pg-btn @(page >= tot ? "off" : "")">›</a>
+        </div>
+    }
+</div>
+@if (TempData["Success"] != null)
+{
+    <script>document.addEventListener('DOMContentLoaded',()=>App.toast('@TempData["Success"]','success'))</script>
+}
+

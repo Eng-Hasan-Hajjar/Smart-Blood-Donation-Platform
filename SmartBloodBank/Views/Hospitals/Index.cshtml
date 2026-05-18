@@ -1,0 +1,119 @@
+﻿@* ==========================================================
+   ملف: Views/Hospitals/Index.cshtml
+   المجلد: SmartBloodBank/Views/Hospitals/
+   الإجراء: استبدل الملف الموجود كاملاً
+   ========================================================== *@
+@model IEnumerable<SmartBloodBank.Models.Hospital>
+@{
+    Layout = "_Layout"; ViewData["Title"] = "المستشفيات | Hospitals";
+}
+
+<div class="pg-hd">
+    <div class="pg-hd-l">
+        <h1><i class="fa-solid fa-hospital" style="color:var(--blue)"></i><span data-i18n="nav_hospitals">المستشفيات</span></h1>
+        <p>@Model.Count() <span data-i18n="nav_hospitals">مستشفى مسجّل</span></p>
+    </div>
+    <a href="/Hospitals/Create" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i><span data-i18n="add_hospital">إضافة مستشفى</span>
+    </a>
+</div>
+
+@* Search *@
+<form method="get" class="card" style="margin-bottom:18px">
+    <div class="card-bd" style="padding:12px 16px">
+        <div style="display:flex;gap:10px">
+            <div class="search-box" style="flex:1">
+                <i class="fa-solid fa-magnifying-glass search-ico"></i>
+                <input type="text" name="search" value="@ViewBag.Search" data-i18n-ph="search" placeholder="بحث..." />
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-search"></i><span data-i18n="search">بحث</span></button>
+            <a href="/Hospitals" class="btn btn-secondary btn-sm" data-i18n="clear">مسح</a>
+        </div>
+    </div>
+</form>
+
+@* Cards Grid *@
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px">
+    @foreach (var h in Model)
+    {
+        <div class="hosp-card fade-in">
+            @* Card Top *@
+            <div class="hosp-card-top">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between">
+                    <div>
+                        <div style="font-size:1.05rem;font-weight:800;color:#fff">@h.Name</div>
+                        <div style="color:rgba(255,255,255,.75);font-size:.82rem;margin-top:3px">
+                            <i class="fa-solid fa-location-dot"></i> @h.City
+                        </div>
+                    </div>
+                    <span class="badge" style="background:@(h.IsActive ? "rgba(74,222,128,.25)" : "rgba(255,255,255,.15)");color:@(h.IsActive ? "#4ADE80" : "rgba(255,255,255,.6)")">
+                        @(h.IsActive ? "نشط | Active" : "غير نشط")
+                    </span>
+                </div>
+                @* Mini stats *@
+                <div style="display:flex;gap:14px;margin-top:14px">
+                    <div style="text-align:center">
+                        <div style="font-size:1.2rem;font-weight:800;color:#fff">@h.Departments.Count</div>
+                        <div style="font-size:.68rem;color:rgba(255,255,255,.65)" data-i18n="department">أقسام</div>
+                    </div>
+                    <div style="text-align:center">
+                        <div style="font-size:1.2rem;font-weight:800;color:#fff">—</div>
+                        <div style="font-size:.68rem;color:rgba(255,255,255,.65)" data-i18n="total_requests">الطلبات</div>
+                    </div>
+                </div>
+            </div>
+
+            @* Card Body *@
+            <div class="hosp-card-body">
+                <div style="display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--txt2)">
+                    <div style="display:flex;align-items:center;gap:7px">
+                        <i class="fa-solid fa-map-marker-alt" style="color:var(--txt3);width:14px"></i>
+                        <span class="truncate">@h.Address</span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:7px">
+                        <i class="fa-solid fa-phone" style="color:var(--txt3);width:14px"></i>
+                        @h.Phone
+                    </div>
+                    @if (h.Departments.Any())
+                    {
+                        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">
+                            @foreach (var dept in h.Departments.Take(3))
+                            {
+                                <span class="badge b-sky" style="font-size:.67rem">@dept.Name</span>
+                            }
+                            @if (h.Departments.Count > 3)
+                            {
+                                <span class="badge b-grey" style="font-size:.67rem">+@(h.Departments.Count - 3)</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @* Card Footer *@
+            <div class="hosp-card-footer">
+                <a href="/Hospitals/Details/@h.Id" class="btn btn-secondary btn-sm" style="flex:1;justify-content:center">
+                    <i class="fa-solid fa-eye"></i><span data-i18n="view">عرض</span>
+                </a>
+                <a href="/BloodRequests/Create" class="btn btn-primary btn-sm" style="flex:1;justify-content:center">
+                    <i class="fa-solid fa-hand-holding-medical"></i><span data-i18n="submit_request">طلب دم</span>
+                </a>
+            </div>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="empty" style="grid-column:1/-1;padding:60px">
+            <span class="empty-ico">🏥</span>
+            <h3 data-i18n="no_data">لا توجد مستشفيات مسجّلة</h3>
+            <a href="/Hospitals/Create" class="btn btn-primary" style="margin-top:14px" data-i18n="add_hospital">إضافة مستشفى</a>
+        </div>
+    }
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <script>document.addEventListener('DOMContentLoaded',()=>App.toast('@TempData["Success"]','success'))</script>
+}
+

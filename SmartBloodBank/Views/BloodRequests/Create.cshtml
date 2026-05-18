@@ -1,0 +1,235 @@
+﻿@* ==========================================================
+   📁 FOLDER : Views/BloodRequests/
+   📄 FILE   : Create.cshtml
+   ✅ استبدل الملف الموجود بهذا المحتوى كاملاً
+   ========================================================== *@
+@model SmartBloodBank.ViewModels.BloodRequestCreateVm
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "تقديم طلب دم | Submit Blood Request";
+    ViewData["Breadcrumb"] = "<a href='/BloodRequests'>طلبات الدم</a> <span class='breadcrumb-sep'>›</span> طلب جديد";
+    var hospitals = ViewBag.Hospitals as IEnumerable<SmartBloodBank.Models.Hospital>
+                     ?? Enumerable.Empty<SmartBloodBank.Models.Hospital>();
+    var components = ViewBag.Components as IEnumerable<SmartBloodBank.Models.BloodComponent>
+                     ?? Enumerable.Empty<SmartBloodBank.Models.BloodComponent>();
+}
+
+<div class="pg-hd">
+    <div class="pg-hd-l">
+        <h1>
+            <i class="fa-solid fa-hand-holding-medical" style="color:var(--orange)"></i>
+            <span data-i18n="submit_request">تقديم طلب دم جديد</span>
+        </h1>
+    </div>
+</div>
+
+<form asp-action="Create" method="post" novalidate>
+    @Html.AntiForgeryToken()
+
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:18px">
+
+        @* Left *@
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+            @* Hospital Info *@
+            <div class="card">
+                <div class="card-hd">
+                    <div class="card-ttl">
+                        <i class="fa-solid fa-hospital" style="color:var(--blue)"></i>
+                        معلومات الطلب | Request Info
+                    </div>
+                </div>
+                <div class="card-bd">
+                    <div class="fgrid fgrid-2">
+                        <div class="fg">
+                            <label class="flbl">
+                                <span data-i18n="hospital">المستشفى</span>
+                                <span style="color:var(--accent)">*</span>
+                            </label>
+                            <select asp-for="HospitalId" class="fc">
+                                <option value="">-- اختر المستشفى --</option>
+                                @foreach (var h in hospitals)
+                                {
+                                    <option value="@h.Id">@h.Name — @h.City</option>
+                                }
+                            </select>
+                            <span asp-validation-for="HospitalId" class="ferr"></span>
+                        </div>
+                        <div class="fg">
+                            <label class="flbl">
+                                <span data-i18n="priority">الأولوية</span>
+                                <span style="color:var(--accent)">*</span>
+                            </label>
+                            <select asp-for="Priority" class="fc">
+                                <option value="Normal">عادي | Normal</option>
+                                <option value="Urgent">⚡ عاجل | Urgent</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="fg">
+                        <label class="flbl">
+                            <span data-i18n="date">تاريخ الطلب</span>
+                        </label>
+                        <input asp-for="RequestDate" type="date" class="fc" />
+                    </div>
+                    <div class="fg">
+                        <label class="flbl" data-i18n="notes">ملاحظات</label>
+                        <textarea asp-for="Notes" class="fc" rows="2"
+                                  placeholder="أي معلومات إضافية..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            @* Blood Items *@
+            <div class="card">
+                <div class="card-hd">
+                    <div class="card-ttl">
+                        <i class="fa-solid fa-droplet" style="color:var(--accent)"></i>
+                        مكوّنات الدم المطلوبة | Blood Components
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="add-item-btn">
+                        <i class="fa-solid fa-plus"></i>
+                        <span data-i18n="add">إضافة</span>
+                    </button>
+                </div>
+                <div class="card-bd" id="items-container">
+
+                    @* First row – always present *@
+                    <div class="item-row" style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;
+                                       gap:10px;align-items:end;
+                                       padding-bottom:14px;border-bottom:1px solid var(--border)">
+                        <div class="fg" style="margin:0">
+                            <label class="flbl" data-i18n="component">المكوّن</label>
+                            <select name="Items[0].BloodComponentId" class="fc">
+                                @foreach (var c in components)
+                                {
+                                    <option value="@c.Id">@c.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="fg" style="margin:0">
+                            <label class="flbl" data-i18n="blood_group">الفصيلة</label>
+                            <select name="Items[0].BloodGroup" class="fc">
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="AB">AB</option>
+                                <option value="O">O</option>
+                            </select>
+                        </div>
+                        <div class="fg" style="margin:0">
+                            <label class="flbl" data-i18n="rh_factor">ريسوس</label>
+                            <select name="Items[0].RhFactor" class="fc">
+                                <option value="Positive">موجب (+)</option>
+                                <option value="Negative">سالب (-)</option>
+                            </select>
+                        </div>
+                        <div class="fg" style="margin:0">
+                            <label class="flbl" data-i18n="quantity">الكمية</label>
+                            <input type="number" name="Items[0].QuantityUnits"
+                                   value="1" min="1" max="50" class="fc" />
+                        </div>
+                        <div></div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        @* Right *@
+        <div class="card" style="height:fit-content">
+            <div class="card-hd">
+                <div class="card-ttl">
+                    <i class="fa-solid fa-circle-info" style="color:var(--blue)"></i>
+                    ملاحظات
+                </div>
+            </div>
+            <div class="card-bd" style="display:flex;flex-direction:column;gap:9px">
+                <div class="alert alert-warning" style="font-size:.8rem">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    الطلب العاجل يُعالَج بأولوية عالية.
+                </div>
+                <div class="alert alert-info" style="font-size:.8rem">
+                    <i class="fa-solid fa-circle-info"></i>
+                    يمكن إضافة أنواع مختلفة من مكوّنات الدم في طلب واحد.
+                </div>
+                <hr style="border:none;border-top:1px solid var(--border)" />
+                <button type="submit" class="btn btn-primary w-full" style="justify-content:center">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span data-i18n="submit_request">تقديم الطلب</span>
+                </button>
+                <a href="/BloodRequests" class="btn btn-secondary w-full" style="justify-content:center">
+                    <i class="fa-solid fa-xmark"></i>
+                    <span data-i18n="cancel">إلغاء</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+          var itemIndex = 1;
+
+          // Build components array from server data - safe JSON
+          var compsJson = '@Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                        components.Select(c => new { id = c.Id, name = c.Name }).ToList()
+                ).Replace("'", "\\'"))';
+
+      var comps = [];
+      try { comps = JSON.parse(compsJson); } catch(e) {}
+
+          function buildOptions(comps) {
+            return comps.map(function(c) {
+              return '<option value="' + c.id + '">' + c.name + '</option>';
+            }).join('');
+          }
+
+          document.getElementById('add-item-btn').addEventListener('click', function () {
+            var idx = itemIndex;
+            var div = document.createElement('div');
+            div.className = 'item-row';
+            div.style.cssText = 'display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;' +
+                                'gap:10px;align-items:end;padding:14px 0;' +
+                                'border-bottom:1px solid var(--border)';
+            div.innerHTML =
+              '<div class="fg" style="margin:0">' +
+                '<label class="flbl">المكوّن</label>' +
+                '<select name="Items[' + idx + '].BloodComponentId" class="fc">' +
+                  buildOptions(comps) +
+                '</select>' +
+              '</div>' +
+              '<div class="fg" style="margin:0">' +
+                '<label class="flbl">الفصيلة</label>' +
+                '<select name="Items[' + idx + '].BloodGroup" class="fc">' +
+                  '<option value="A">A</option>' +
+                  '<option value="B">B</option>' +
+                  '<option value="AB">AB</option>' +
+                  '<option value="O">O</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="fg" style="margin:0">' +
+                '<label class="flbl">ريسوس</label>' +
+                '<select name="Items[' + idx + '].RhFactor" class="fc">' +
+                  '<option value="Positive">موجب (+)</option>' +
+                  '<option value="Negative">سالب (-)</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="fg" style="margin:0">' +
+                '<label class="flbl">الكمية</label>' +
+                '<input type="number" name="Items[' + idx + '].QuantityUnits"' +
+                       ' value="1" min="1" max="50" class="fc" />' +
+              '</div>' +
+              '<button type="button" onclick="this.closest(\'.item-row\').remove()"' +
+                      ' class="ic-btn" style="color:var(--accent);align-self:flex-end">' +
+                '<i class="fa-solid fa-trash"></i>' +
+              '</button>';
+
+            document.getElementById('items-container').appendChild(div);
+            itemIndex++;
+          });
+        })();
+    </script>
+}
